@@ -1,6 +1,8 @@
 # ADR-003: Single Flutter mobile app with role-based navigation
 
-**Status**: Accepted · **Date**: 2026-11-26 · **Deciders**: Jacob Tellez
+**Status**: Superseded by [ADR-009](0009-two-flutter-apps-shared-packages.md) · **Date**: 2026-11-26 · **Deciders**: Jacob Tellez
+
+> Replaced by two Flutter apps (client and caregiver) with shared packages. The technical guidelines below carry over to ADR-009.
 
 ## Context
 
