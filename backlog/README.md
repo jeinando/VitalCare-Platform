@@ -1,6 +1,6 @@
 # Release 1 backlog
 
-`backlog.json` holds the 51 items of the Release 1 backlog (45 user stories and 6 technical tasks). It is the seed used to create the GitHub issues once; after that, **GitHub Issues and the GitHub Project are the source of truth**, and this file is kept only as a historical record.
+`backlog.json` holds the 58 items of the Release 1 backlog (50 user stories and 8 technical tasks). It is the seed used to create the GitHub issues once; after that, **GitHub Issues and the GitHub Project are the source of truth**, and this file is kept only as a historical record.
 
 ## Create the issues
 
