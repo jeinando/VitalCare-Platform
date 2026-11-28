@@ -1,0 +1,19 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/VitalCare.Api/VitalCare.Api.csproj" />
+  </Folder>
+  <Folder Name="/src/Shared/">
+    <Project Path="src/Shared/VitalCare.Shared.Infrastructure/VitalCare.Shared.Infrastructure.csproj" />
+    <Project Path="src/Shared/VitalCare.Shared.Kernel/VitalCare.Shared.Kernel.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/VitalCare.ArchitectureTests/VitalCare.ArchitectureTests.csproj" />
+    <Project Path="tests/VitalCare.Shared.Kernel.UnitTests/VitalCare.Shared.Kernel.UnitTests.csproj" />
+  </Folder>
+  <Folder Name="/src/Modules/Identity/">
+    <Project Path="src/Modules/Identity/VitalCare.Modules.Identity.Application/VitalCare.Modules.Identity.Application.csproj" />
+    <Project Path="src/Modules/Identity/VitalCare.Modules.Identity.Contracts/VitalCare.Modules.Identity.Contracts.csproj" />
+    <Project Path="src/Modules/Identity/VitalCare.Modules.Identity.Domain/VitalCare.Modules.Identity.Domain.csproj" />
+    <Project Path="src/Modules/Identity/VitalCare.Modules.Identity.Infrastructure/VitalCare.Modules.Identity.Infrastructure.csproj" />
+  </Folder>
+</Solution>

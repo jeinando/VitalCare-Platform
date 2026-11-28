@@ -4,7 +4,7 @@ Web and mobile platform to quote, book, pay for and follow home care services in
 
 ## Status
 
-Planning and documentation (Release 1). No application code yet.
+Documentation and repository skeleton (Release 1). The structure is defined in [ADR-008](docs/adr/0008-code-structure-clean-architecture.md); features start in Sprint 1.
 
 ## Planned stack
 
@@ -16,6 +16,41 @@ Planning and documentation (Release 1). No application code yet.
 | Client portal and admin panel | React + TypeScript (Vite) | [ADR-006](docs/adr/0006-web-apps-nextjs-site-react-portal-admin.md) |
 | Public site | Next.js (existing vitalcarecr.com) | [ADR-006](docs/adr/0006-web-apps-nextjs-site-react-portal-admin.md) |
 | Hosting | Azure | [ADR-007](docs/adr/0007-azure-cloud-provider.md) |
+
+## Repository layout
+
+| Folder | Content |
+| --- | --- |
+| `backend/` | ASP.NET Core modular monolith (`src/`, `tests/`), one Clean Architecture module per business area |
+| `web/` | pnpm workspace: `apps/portal`, `apps/admin`, `packages/ui`, `packages/api-client`, `packages/config` |
+| `mobile/` | Flutter apps and shared packages (created when mobile work starts) |
+| `infra/` | Local services (Docker Compose) and, later, Azure Bicep templates |
+| `docs/`, `backlog/`, `scripts/` | Documentation, backlog seed and tooling |
+
+The public site (vitalcarecr.com) lives in its own repository, [jeinando/vitalcare](https://github.com/jeinando/vitalcare).
+
+## Getting started
+
+Requirements: .NET SDK 10, Node.js 22 with pnpm 10, Docker (for PostgreSQL), Flutter (only for mobile work).
+
+```bash
+# Backend
+docker compose -f infra/local/docker-compose.yml up -d
+dotnet build backend/VitalCare.slnx
+dotnet test backend/VitalCare.slnx
+dotnet run --project backend/src/VitalCare.Api
+
+# Web
+cd web
+pnpm install
+pnpm dev:portal   # or pnpm dev:admin
+pnpm lint && pnpm typecheck && pnpm build
+
+# New backend module (creates the four projects and updates the solution)
+python3 scripts/new_module.py Quoting
+```
+
+Read [CONTRIBUTING.md](CONTRIBUTING.md) before opening a pull request.
 
 ## Documentation
 
