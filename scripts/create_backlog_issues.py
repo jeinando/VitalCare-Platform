@@ -49,6 +49,7 @@ EPIC_COLORS = {
     "E8": "8250df",
     "E9": "54aeff",
     "E10": "4ac26b",
+    "E11": "2da44e",
 }
 
 PRIORITY_LABELS = {
