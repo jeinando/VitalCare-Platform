@@ -2,15 +2,13 @@
 
 **Status**: Accepted · **Date**: 2026-11-26 · **Deciders**: Jacob Tellez
 
-> Note: the client portal and admin panel are now React + TypeScript SPAs ([ADR-008](0008-react-typescript-spa-portal-and-admin.md)), hosted on Azure Static Web Apps instead of App Service. The backend API stays on App Service.
-
 ## Context
 
-The API, the two Blazor apps, PostgreSQL, file storage for receipts and quote PDFs, and secrets need a host. One person operates everything, so managed backups, patching and monitoring matter more than the lowest possible price. The public Next.js site already targets Vercel.
+The API, the client portal and admin panel (ADR-006), PostgreSQL, file storage for receipts and quote PDFs, and secrets need a host. One person operates everything, so managed backups, patching and monitoring matter more than the lowest possible price. The public Next.js site already targets Vercel.
 
 ## Decision drivers
 
-- First-class support for ASP.NET Core and Blazor deployments.
+- First-class support for ASP.NET Core and static web app deployments.
 - Managed PostgreSQL with automatic backups and encryption at rest.
 - A secrets store and managed identities, so no credentials live in code or config files.
 - Simple CI/CD from GitHub.
@@ -29,7 +27,8 @@ Host the platform on **Azure**, with the public site staying on Vercel:
 
 | Component | Azure service |
 | --- | --- |
-| Backend API, client portal, admin panel | Azure App Service (Linux), one app per subdomain |
+| Backend API | Azure App Service (Linux) |
+| Client portal and admin panel | Azure Static Web Apps, one per subdomain |
 | Database | Azure Database for PostgreSQL, Flexible Server |
 | Receipts and quote PDFs | Azure Blob Storage, private containers |
 | Secrets and encryption keys | Azure Key Vault, accessed through managed identity |
