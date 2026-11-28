@@ -5,3 +5,17 @@ __pycache__/
 bin/
 obj/
 .env
+
+# Web
+node_modules/
+dist/
+*.tsbuildinfo
+
+# .NET
+*.user
+TestResults/
+
+# Flutter
+.dart_tool/
+build/
+.flutter-plugins*

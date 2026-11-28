@@ -1,0 +1,16 @@
+{
+  "name": "@vitalcare/config",
+  "version": "0.0.0",
+  "private": true,
+  "files": [
+    "tsconfig.base.json",
+    "tsconfig.app.json",
+    "eslint.config.js"
+  ],
+  "exports": {
+    "./eslint": "./eslint.config.js",
+    "./tsconfig.base.json": "./tsconfig.base.json",
+    "./tsconfig.app.json": "./tsconfig.app.json"
+  },
+  "type": "module"
+}

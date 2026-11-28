@@ -1,0 +1,16 @@
+# Local development services. These credentials are for a throwaway local database only.
+services:
+  postgres:
+    image: postgres:17
+    container_name: vitalcare-postgres
+    environment:
+      POSTGRES_USER: vitalcare
+      POSTGRES_PASSWORD: vitalcare_local_only
+      POSTGRES_DB: vitalcare
+    ports:
+      - "5432:5432"
+    volumes:
+      - vitalcare-postgres-data:/var/lib/postgresql/data
+
+volumes:
+  vitalcare-postgres-data:

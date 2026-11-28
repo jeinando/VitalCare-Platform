@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\..\Shared\VitalCare.Shared.Infrastructure\VitalCare.Shared.Infrastructure.csproj" />
+    <ProjectReference Include="..\VitalCare.Modules.Identity.Application\VitalCare.Modules.Identity.Application.csproj" />
+    <ProjectReference Include="..\VitalCare.Modules.Identity.Domain\VitalCare.Modules.Identity.Domain.csproj" />
+    <ProjectReference Include="..\VitalCare.Modules.Identity.Contracts\VitalCare.Modules.Identity.Contracts.csproj" />
+  </ItemGroup>
+
+</Project>

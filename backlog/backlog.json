@@ -8,11 +8,11 @@
     "points": 2,
     "story": "Como equipo de desarrollo, quiero un repositorio con estructura de solución, convenciones de ramas y commits, y una guía CONTRIBUTING, para trabajar con estándares desde el primer día.",
     "acceptance_criteria": [
-      "Repositorio con /src, /tests, /docs y /docs/adr",
+      "Repositorio con carpetas por plataforma (backend, web, mobile, infra) y /docs/adr, según ADR-008",
       "Rama main protegida: cambios solo por pull request con revisión",
       "Conventional Commits documentados en CONTRIBUTING.md"
     ],
-    "references": "ADR-001"
+    "references": "ADR-001; ADR-008"
   },
   {
     "id": "TEC-02",

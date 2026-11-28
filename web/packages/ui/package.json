@@ -1,0 +1,20 @@
+{
+  "name": "@vitalcare/ui",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@types/react": "^19.3.3",
+    "@vitalcare/config": "workspace:*",
+    "typescript": "~6.0.3"
+  },
+  "dependencies": {
+    "react": "^19.3.1"
+  }
+}
