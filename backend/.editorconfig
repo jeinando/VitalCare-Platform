@@ -27,3 +27,10 @@ dotnet_naming_symbols.private_fields.applicable_kinds = field
 dotnet_naming_symbols.private_fields.applicable_accessibilities = private
 dotnet_naming_style.underscore_camel_case.required_prefix = _
 dotnet_naming_style.underscore_camel_case.capitalization = camel_case
+
+# CA1716 guards against Visual Basic keywords. The codebase is C# only, and ADR-008 names Shared.Kernel and Error.
+dotnet_diagnostic.CA1716.severity = none
+
+[tests/**.cs]
+# Test names use underscores as sentences (Success_has_no_error).
+dotnet_diagnostic.CA1707.severity = none

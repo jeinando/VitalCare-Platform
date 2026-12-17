@@ -23,7 +23,7 @@ internal static class ModuleAssemblies
 
     public static string NamespaceOf(string module, string layer) => $"{Prefix}{module}.{layer}";
 
-    private static IReadOnlyDictionary<(string Module, string Layer), Assembly> Discover()
+    private static Dictionary<(string Module, string Layer), Assembly> Discover()
     {
         var assemblies = new Dictionary<(string Module, string Layer), Assembly>();
 
