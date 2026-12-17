@@ -8,6 +8,7 @@
   </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/VitalCare.ArchitectureTests/VitalCare.ArchitectureTests.csproj" />
+    <Project Path="tests/VitalCare.Shared.Infrastructure.IntegrationTests/VitalCare.Shared.Infrastructure.IntegrationTests.csproj" />
     <Project Path="tests/VitalCare.Shared.Kernel.UnitTests/VitalCare.Shared.Kernel.UnitTests.csproj" />
   </Folder>
   <Folder Name="/src/Modules/Identity/">
@@ -15,5 +16,11 @@
     <Project Path="src/Modules/Identity/VitalCare.Modules.Identity.Contracts/VitalCare.Modules.Identity.Contracts.csproj" />
     <Project Path="src/Modules/Identity/VitalCare.Modules.Identity.Domain/VitalCare.Modules.Identity.Domain.csproj" />
     <Project Path="src/Modules/Identity/VitalCare.Modules.Identity.Infrastructure/VitalCare.Modules.Identity.Infrastructure.csproj" />
+  </Folder>
+  <Folder Name="/src/Modules/Providers/">
+    <Project Path="src/Modules/Providers/VitalCare.Modules.Providers.Application/VitalCare.Modules.Providers.Application.csproj" />
+    <Project Path="src/Modules/Providers/VitalCare.Modules.Providers.Contracts/VitalCare.Modules.Providers.Contracts.csproj" />
+    <Project Path="src/Modules/Providers/VitalCare.Modules.Providers.Domain/VitalCare.Modules.Providers.Domain.csproj" />
+    <Project Path="src/Modules/Providers/VitalCare.Modules.Providers.Infrastructure/VitalCare.Modules.Providers.Infrastructure.csproj" />
   </Folder>
 </Solution>

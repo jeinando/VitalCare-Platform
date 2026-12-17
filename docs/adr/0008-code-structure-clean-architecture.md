@@ -55,7 +55,7 @@ infra/                                Bicep templates (ADR-007)
 docs/  backlog/  scripts/  .github/
 ```
 
-Modules: Identity, Patients, Catalog, Quoting, Bookings, CareLog, Payments, Notifications, Admin (see ADR-001).
+Modules: Identity, Providers, Patients, Catalog, Quoting, Bookings, CareLog, Payments, Notifications, Admin (see ADR-001). Providers holds the provider (tenant) registry of ADR-009.
 
 ### Dependency rules (backend)
 

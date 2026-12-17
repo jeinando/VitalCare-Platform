@@ -23,7 +23,7 @@ VitalCare needs one backend API that serves the Flutter app, the web client and 
 
 ## Decision
 
-Build the backend as an **ASP.NET Core Web API on the current .NET LTS release**, structured as a **modular monolith**: one deployable unit split into modules (Identity, Patients, Catalog, Quoting, Bookings, CareLog, Payments, Notifications, Admin). Each module owns its tables and exposes behavior only through its public interface. Inside each module, use Clean Architecture layers (Domain, Application, Infrastructure, API).
+Build the backend as an **ASP.NET Core Web API on the current .NET LTS release**, structured as a **modular monolith**: one deployable unit split into modules (Identity, Providers, Patients, Catalog, Quoting, Bookings, CareLog, Payments, Notifications, Admin). Each module owns its tables and exposes behavior only through its public interface. Inside each module, use Clean Architecture layers (Domain, Application, Infrastructure, API).
 
 ## Consequences
 

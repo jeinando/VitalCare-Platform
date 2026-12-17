@@ -11,6 +11,8 @@ services:
       - "5432:5432"
     volumes:
       - vitalcare-postgres-data:/var/lib/postgresql/data
+      # Creates the owner, migrator and app roles on first start (an empty data volume).
+      - ./initdb:/docker-entrypoint-initdb.d:ro
 
 volumes:
   vitalcare-postgres-data:

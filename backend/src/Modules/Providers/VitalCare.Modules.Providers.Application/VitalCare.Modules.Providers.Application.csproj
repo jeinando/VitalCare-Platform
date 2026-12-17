@@ -1,0 +1,9 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\..\Shared\VitalCare.Shared.Kernel\VitalCare.Shared.Kernel.csproj" />
+    <ProjectReference Include="..\VitalCare.Modules.Providers.Domain\VitalCare.Modules.Providers.Domain.csproj" />
+    <ProjectReference Include="..\VitalCare.Modules.Providers.Contracts\VitalCare.Modules.Providers.Contracts.csproj" />
+  </ItemGroup>
+
+</Project>

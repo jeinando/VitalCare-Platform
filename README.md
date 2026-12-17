@@ -35,10 +35,18 @@ Requirements: .NET SDK 10, Node.js 22 with pnpm 10, Docker (for PostgreSQL), Flu
 
 ```bash
 # Backend
-docker compose -f infra/local/docker-compose.yml up -d
+docker compose -f infra/local/docker-compose.yml up -d   # first start creates the database roles (ADR-009)
 dotnet build backend/VitalCare.slnx
-dotnet test backend/VitalCare.slnx
-dotnet run --project backend/src/VitalCare.Api
+dotnet test backend/VitalCare.slnx                       # integration tests need Docker (Testcontainers)
+
+# Local database: connection string for the API, then migrations as vitalcare_migrator
+dotnet user-secrets set ConnectionStrings:VitalCare \
+  "Host=localhost;Database=vitalcare;Username=vitalcare_app;Password=vitalcare_app_local_only" \
+  --project backend/src/VitalCare.Api
+cd backend && dotnet tool restore
+dotnet ef database update --project src/Modules/Providers/VitalCare.Modules.Providers.Infrastructure \
+  --connection "Host=localhost;Database=vitalcare;Username=vitalcare_migrator;Password=vitalcare_migrator_local_only"
+cd .. && dotnet run --project backend/src/VitalCare.Api
 
 # Web
 cd web
@@ -49,6 +57,8 @@ pnpm lint && pnpm typecheck && pnpm build
 # New backend module (creates the four projects and updates the solution)
 python3 scripts/new_module.py Quoting
 ```
+
+The roles script only runs on an empty data volume. If your local database existed before the roles were added, recreate it with `docker compose -f infra/local/docker-compose.yml down -v` (this deletes the local data).
 
 Read [CONTRIBUTING.md](CONTRIBUTING.md) before opening a pull request.
 
