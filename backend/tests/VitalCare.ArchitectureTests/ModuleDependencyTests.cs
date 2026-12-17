@@ -5,6 +5,8 @@ namespace VitalCare.ArchitectureTests;
 /// <summary>Enforces the dependency rules of ADR-008.</summary>
 public sealed class ModuleDependencyTests
 {
+    private static readonly string[] InnerLayers = ["Domain", "Application", "Infrastructure"];
+
     [Fact]
     public void At_least_one_module_exists()
     {
@@ -59,7 +61,7 @@ public sealed class ModuleDependencyTests
         {
             var forbidden = modules
                 .Where(other => other != module)
-                .SelectMany(other => new[] { "Domain", "Application", "Infrastructure" }
+                .SelectMany(other => InnerLayers
                     .Select(layer => ModuleAssemblies.NamespaceOf(other, layer)))
                 .ToArray();
 
