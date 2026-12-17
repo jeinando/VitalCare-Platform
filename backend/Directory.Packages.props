@@ -7,6 +7,9 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <PackageVersion Include="Microsoft.EntityFrameworkCore.Design" Version="10.0.15" />
+    <PackageVersion Include="Npgsql.EntityFrameworkCore.PostgreSQL" Version="10.0.4" />
+    <PackageVersion Include="Testcontainers.PostgreSql" Version="4.17.0" />
     <PackageVersion Include="Microsoft.AspNetCore.OpenApi" Version="10.0.0" />
     <!-- Pinned above 2.7.4 to fix GHSA-v5pm-xwqc-g5wc (stack overflow on circular schema references). Remove when Microsoft.AspNetCore.OpenApi ships a fixed dependency. -->
     <PackageVersion Include="Microsoft.OpenApi" Version="2.7.5" />

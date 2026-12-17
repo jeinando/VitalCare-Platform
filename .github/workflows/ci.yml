@@ -85,3 +85,59 @@ jobs:
           fetch-depth: 0
       - name: Scan the full Git history
         run: docker run --rm -v "$PWD:/repo" ghcr.io/gitleaks/gitleaks:v8.30.1 git /repo --redact --verbose
+
+  database:
+    name: Database (migrations)
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: vitalcare
+          POSTGRES_PASSWORD: vitalcare_ci_only
+          POSTGRES_DB: vitalcare
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U vitalcare"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      PGHOST: localhost
+      PGUSER: vitalcare
+      PGPASSWORD: vitalcare_ci_only
+      PGDATABASE: vitalcare
+      # Throwaway CI database; the password comes from infra/local/initdb/01-roles.sql.
+      MIGRATOR_CONNECTION: Host=localhost;Database=vitalcare;Username=vitalcare_migrator;Password=vitalcare_migrator_local_only
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: backend/global.json
+      - name: Create the database roles
+        run: psql -v ON_ERROR_STOP=1 -f ../infra/local/initdb/01-roles.sql
+      - run: dotnet tool restore
+      - name: Build one migration bundle per module
+        run: |
+          for project in src/Modules/*/*.Infrastructure; do
+            if [ -d "$project/Persistence/Migrations" ]; then
+              module=$(basename "$(dirname "$project")")
+              dotnet ef migrations bundle --project "$project" --startup-project "$project" \
+                --configuration Release --output "bundles/$module"
+            fi
+          done
+      - name: Apply the migrations as vitalcare_migrator, twice (the second run must change nothing)
+        run: |
+          for bundle in bundles/*; do
+            "$bundle" --connection "$MIGRATOR_CONNECTION"
+            "$bundle" --connection "$MIGRATOR_CONNECTION"
+          done
+      - name: Check that the tables belong to vitalcare_owner
+        run: |
+          owners=$(psql -tAc "SELECT string_agg(DISTINCT tableowner, ',') FROM pg_tables WHERE schemaname NOT IN ('pg_catalog', 'information_schema')")
+          echo "Table owners: $owners"
+          test "$owners" = "vitalcare_owner"

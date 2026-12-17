@@ -12,6 +12,7 @@ Each ADR follows the [MADR](https://adr.github.io/madr/) format and records a de
 | [ADR-006](0006-web-apps-nextjs-site-react-portal-admin.md) | Public site on Next.js; client portal and admin panel as React + TypeScript SPAs | Accepted |
 | [ADR-007](0007-azure-cloud-provider.md) | Azure as the cloud provider | Accepted |
 | [ADR-008](0008-code-structure-clean-architecture.md) | Code structure with Clean Architecture and Clean Code | Accepted |
+| [ADR-009](0009-provider-isolation-row-level-security.md) | Provider isolation with row-level security and database roles | Accepted |
 
 ## Follow-up ADRs (during project setup)
 

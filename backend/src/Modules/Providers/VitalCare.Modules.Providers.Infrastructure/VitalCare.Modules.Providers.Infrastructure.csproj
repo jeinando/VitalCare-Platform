@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Design" PrivateAssets="all" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\..\Shared\VitalCare.Shared.Infrastructure\VitalCare.Shared.Infrastructure.csproj" />
+    <ProjectReference Include="..\VitalCare.Modules.Providers.Application\VitalCare.Modules.Providers.Application.csproj" />
+    <ProjectReference Include="..\VitalCare.Modules.Providers.Domain\VitalCare.Modules.Providers.Domain.csproj" />
+    <ProjectReference Include="..\VitalCare.Modules.Providers.Contracts\VitalCare.Modules.Providers.Contracts.csproj" />
+  </ItemGroup>
+
+</Project>
