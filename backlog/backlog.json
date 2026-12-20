@@ -709,16 +709,16 @@
   },
   {
     "id": "TEC-07",
-    "title": "Monorepo Flutter y app del cuidador base",
+    "title": "Monorepo móvil (React Native + Expo) y app del cuidador base",
     "type": "technical",
     "epic": "E0 Habilitadores técnicos",
     "priority": "Must",
     "points": 5,
-    "story": "Como equipo, quiero el monorepo de Flutter con los paquetes core y ui y la app del cuidador lista para publicarse, para empezar la fase móvil.",
+    "story": "Como equipo, quiero el monorepo móvil con React Native y Expo, los paquetes core y ui y la app del cuidador lista para publicarse, para empezar la fase móvil.",
     "acceptance_criteria": [
       "Estructura mobile/apps y mobile/packages (core y ui)",
       "La app del cuidador compila en Android e iOS y se publica en un canal de pruebas interno",
-      "El pipeline de CI corre el análisis y las pruebas de Flutter"
+      "El pipeline de CI corre lint, typecheck y pruebas (Jest) de la app móvil"
     ],
     "references": "ADR-003"
   },

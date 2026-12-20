@@ -6,7 +6,7 @@ Each ADR follows the [MADR](https://adr.github.io/madr/) format and records a de
 | --- | --- | --- |
 | [ADR-001](0001-backend-aspnet-core-modular-monolith.md) | Backend on C# / ASP.NET Core as a modular monolith | Accepted |
 | [ADR-002](0002-postgresql-primary-database.md) | PostgreSQL as the primary database | Accepted |
-| [ADR-003](0003-two-flutter-apps-shared-packages.md) | Two Flutter apps (client and caregiver) with shared packages | Accepted |
+| [ADR-003](0003-two-react-native-apps-shared-packages.md) | Two React Native apps (client and caregiver) with shared packages | Accepted |
 | [ADR-004](0004-rules-based-quoting-engine.md) | Rules-based quoting engine, no AI in the MVP | Accepted |
 | [ADR-005](0005-manual-payments-sinpe-transfer.md) | Manual payments via SINPE Móvil and bank transfer | Accepted |
 | [ADR-006](0006-web-apps-nextjs-site-react-portal-admin.md) | Public site on Next.js; client portal and admin panel as React + TypeScript SPAs | Accepted |
@@ -16,7 +16,7 @@ Each ADR follows the [MADR](https://adr.github.io/madr/) format and records a de
 
 ## Follow-up ADRs (during project setup)
 
-- Flutter state management and routing.
+- Mobile state management and routing.
 - Authentication provider (ASP.NET Core Identity or an external identity service).
 - Notification service.
 

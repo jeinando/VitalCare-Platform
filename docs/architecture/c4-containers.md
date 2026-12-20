@@ -11,8 +11,8 @@ flowchart TB
     subgraph frontends[Front ends]
         public["Public site<br/>Next.js on Vercel<br/>vitalcarecr.com"]
         portal["Client portal<br/>React + TypeScript SPA<br/>app.vitalcarecr.com"]
-        mobile["Client app<br/>Flutter, Android and iOS"]
-        caregiverapp["Caregiver app<br/>Flutter, Android and iOS"]
+        mobile["Client app<br/>React Native (Expo), Android and iOS"]
+        caregiverapp["Caregiver app<br/>React Native (Expo), Android and iOS"]
         adminpanel["Admin panel<br/>React + TypeScript SPA, MFA required<br/>admin.vitalcarecr.com"]
     end
 
@@ -46,4 +46,4 @@ flowchart TB
     classDef external stroke-dasharray: 4 3
 ```
 
-Related decisions: [ADR-001](../adr/0001-backend-aspnet-core-modular-monolith.md), [ADR-002](../adr/0002-postgresql-primary-database.md), [ADR-003](../adr/0003-two-flutter-apps-shared-packages.md), [ADR-006](../adr/0006-web-apps-nextjs-site-react-portal-admin.md), [ADR-007](../adr/0007-azure-cloud-provider.md).
+Related decisions: [ADR-001](../adr/0001-backend-aspnet-core-modular-monolith.md), [ADR-002](../adr/0002-postgresql-primary-database.md), [ADR-003](../adr/0003-two-react-native-apps-shared-packages.md), [ADR-006](../adr/0006-web-apps-nextjs-site-react-portal-admin.md), [ADR-007](../adr/0007-azure-cloud-provider.md).

@@ -12,7 +12,7 @@ Documentation and repository skeleton (Release 1). The structure is defined in [
 | --- | --- | --- |
 | Backend API | C# / ASP.NET Core, modular monolith | [ADR-001](docs/adr/0001-backend-aspnet-core-modular-monolith.md) |
 | Database | PostgreSQL (Azure Flexible Server) | [ADR-002](docs/adr/0002-postgresql-primary-database.md) |
-| Mobile apps | Flutter: a client app and a caregiver app with shared packages | [ADR-003](docs/adr/0003-two-flutter-apps-shared-packages.md) |
+| Mobile apps | React Native with Expo: a client app and a caregiver app with shared packages | [ADR-003](docs/adr/0003-two-react-native-apps-shared-packages.md) |
 | Client portal and admin panel | React + TypeScript (Vite) | [ADR-006](docs/adr/0006-web-apps-nextjs-site-react-portal-admin.md) |
 | Public site | Next.js (existing vitalcarecr.com) | [ADR-006](docs/adr/0006-web-apps-nextjs-site-react-portal-admin.md) |
 | Hosting | Azure | [ADR-007](docs/adr/0007-azure-cloud-provider.md) |
@@ -23,7 +23,7 @@ Documentation and repository skeleton (Release 1). The structure is defined in [
 | --- | --- |
 | `backend/` | ASP.NET Core modular monolith (`src/`, `tests/`), one Clean Architecture module per business area |
 | `web/` | pnpm workspace: `apps/portal`, `apps/admin`, `packages/ui`, `packages/api-client`, `packages/config` |
-| `mobile/` | Flutter apps and shared packages (created when mobile work starts) |
+| `mobile/` | React Native apps and shared packages (created when mobile work starts) |
 | `infra/` | Local services (Docker Compose) and, later, Azure Bicep templates |
 | `docs/`, `backlog/`, `scripts/` | Documentation, backlog seed and tooling |
 
@@ -31,7 +31,7 @@ The public site (vitalcarecr.com) lives in its own repository, [jeinando/vitalca
 
 ## Getting started
 
-Requirements: .NET SDK 10, Node.js 22 with pnpm 10, Docker (for PostgreSQL), Flutter (only for mobile work).
+Requirements: .NET SDK 10, Node.js 22 with pnpm 10, Docker (for PostgreSQL), Expo tooling (only for mobile work).
 
 ```bash
 # Backend

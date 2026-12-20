@@ -4,7 +4,7 @@
 
 ## Context
 
-VitalCare needs one backend API that serves the Flutter app, the web client and the admin panel. It handles health data, payments and audit trails, and must grow from one provider to a multi-provider marketplace. The team is one developer working part time, with prior .NET experience.
+VitalCare needs one backend API that serves the mobile apps, the web client and the admin panel. It handles health data, payments and audit trails, and must grow from one provider to a multi-provider marketplace. The team is one developer working part time, with prior .NET experience.
 
 ## Decision drivers
 
