@@ -121,6 +121,8 @@ jobs:
       - name: Create the database roles
         run: psql -v ON_ERROR_STOP=1 -f ../infra/local/initdb/01-roles.sql
       - run: dotnet tool restore
+      # dotnet ef reads project metadata without restoring, so the packages must be restored first.
+      - run: dotnet restore VitalCare.slnx
       - name: Build one migration bundle per module
         run: |
           for project in src/Modules/*/*.Infrastructure; do
