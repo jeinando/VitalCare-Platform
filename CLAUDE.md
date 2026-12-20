@@ -12,7 +12,7 @@ Web and mobile platform to quote, book, pay for and follow home care services in
 
 - `backend/`: ASP.NET Core modular monolith (.NET 10). `src/Modules/<Module>/` has four projects: Domain, Application, Infrastructure, Contracts. `src/Shared/` has the kernel and shared infrastructure. `src/VitalCare.Api` is the host.
 - `web/`: pnpm workspace with `apps/portal` and `apps/admin` (React + TypeScript, Vite), plus `packages/ui`, `api-client`, `config`.
-- `mobile/`: two Flutter apps and shared packages (created when mobile work starts).
+- `mobile/`: two React Native apps (Expo, TypeScript) and shared packages (created when mobile work starts).
 - `infra/`: local Docker Compose and, later, Bicep. The public site lives in another repository and is not part of this one.
 
 ## Hard rules

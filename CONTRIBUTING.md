@@ -67,14 +67,14 @@ Breaking changes add `!` after the scope and a `BREAKING CHANGE:` line in the bo
 - New behavior comes with tests. A bug fix starts with a failing test.
 - Backend: xUnit, Shouldly, NSubstitute; integration tests use a real PostgreSQL through Testcontainers.
 - Web: Vitest for logic and components, Playwright for critical flows.
-- Mobile: `flutter test`, and widget tests for the care-log offline flow.
+- Mobile: Jest with React Native Testing Library, including tests for the care-log offline flow.
 - Tests are deterministic: no real clock, no network, no shared state.
 
 ## Code style and tooling
 
 - Backend: `.editorconfig`, nullable reference types and warnings as errors. Run `dotnet format`.
 - Web: TypeScript `strict`, ESLint and Prettier from `web/packages/config`. Run `pnpm lint` and `pnpm typecheck`.
-- Mobile: `flutter analyze` and `dart format`.
+- Mobile: TypeScript `strict`, ESLint and Prettier, same rules as the web.
 - CI runs all of the above on every pull request.
 
 ## Documentation

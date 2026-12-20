@@ -50,7 +50,7 @@ web/                                  pnpm workspace
   packages/ui/                        shared components and design tokens
   packages/api-client/                client generated from the OpenAPI contract
   packages/config/                    shared ESLint, TypeScript and Prettier configuration
-mobile/                               Flutter apps and packages (see ADR-003)
+mobile/                               React Native apps and packages (see ADR-003)
 infra/                                Bicep templates (ADR-007)
 docs/  backlog/  scripts/  .github/
 ```
@@ -83,21 +83,21 @@ Modules: Identity, Providers, Patients, Catalog, Quoting, Bookings, CareLog, Pay
 
 - Code, identifiers, comments and commit messages are in English; user-facing text is in Spanish and lives in localization resources.
 - Names reveal intent; functions do one thing and stay short; no commented-out code; no magic numbers (pricing, holidays and levels come from versioned tables).
-- Nullable reference types and warnings-as-errors on; TypeScript `strict` on; Dart analyzer with the project lint set.
+- Nullable reference types and warnings-as-errors on; TypeScript `strict` on in web and mobile.
 - No secrets in code or configuration files; they live in Key Vault and local user secrets.
 - Details are in [CONTRIBUTING.md](../../CONTRIBUTING.md).
 
 ### Web and mobile
 
 - Feature-first folders in each app (`features/booking`, `features/care-log`, ...). Shared code goes into `packages/`, never copied between apps.
-- Flutter features keep three layers (`data`, `domain`, `presentation`) with the same dependency direction as the backend.
+- Mobile features keep three layers (`data`, `domain`, `presentation`) with the same dependency direction as the backend.
 - The portal and the admin panel only talk to the API through `packages/api-client`.
 
 ### Tests
 
 - Domain and Application: unit tests (xUnit, Shouldly, NSubstitute).
 - Infrastructure: integration tests against a real PostgreSQL (Testcontainers).
-- Architecture tests run in CI on every pull request. Web: Vitest and Playwright. Mobile: `flutter test`.
+- Architecture tests run in CI on every pull request. Web: Vitest and Playwright. Mobile: Jest and React Native Testing Library.
 
 ## Consequences
 
