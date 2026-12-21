@@ -1,7 +1,9 @@
 using Microsoft.EntityFrameworkCore;
 using Npgsql;
+using VitalCare.Shared.Infrastructure.Auditing;
 using VitalCare.Shared.Infrastructure.Persistence;
 using VitalCare.Shared.Kernel;
+using VitalCare.Shared.Kernel.Auditing;
 
 namespace VitalCare.Shared.Infrastructure.IntegrationTests;
 
@@ -89,6 +91,16 @@ public sealed class Note
     public required string Text { get; init; }
 }
 
+/// <summary>Stands in for patient or payment data, whose changes are audited.</summary>
+public sealed class CareRecord : IAudited
+{
+    public required Guid Id { get; init; }
+
+    public required Guid ProviderId { get; init; }
+
+    public required string Text { get; set; }
+}
+
 public sealed class ProbeDbContext(DbContextOptions<ProbeDbContext> options, ITenantContext tenantContext)
     : ModuleDbContext(options, tenantContext)
 {
@@ -96,25 +108,34 @@ public sealed class ProbeDbContext(DbContextOptions<ProbeDbContext> options, ITe
 
     public DbSet<Note> Notes => Set<Note>();
 
+    public DbSet<CareRecord> CareRecords => Set<CareRecord>();
+
     protected override string Schema => SchemaName;
 
-    public static ProbeDbContext Create(string connectionString, Guid? providerId)
+    /// <summary>With an audit entry factory, changes to <see cref="CareRecord"/> are audited as in the API.</summary>
+    public static ProbeDbContext Create(string connectionString, Guid? providerId, AuditEntryFactory? audit = null)
     {
         var tenant = new FixedTenantContext(providerId);
         var options = new DbContextOptionsBuilder<ProbeDbContext>()
             .UseNpgsql(connectionString)
-            .AddInterceptors(new TenantCommandInterceptor(tenant))
-            .Options;
-        return new ProbeDbContext(options, tenant);
+            .AddInterceptors(new TenantCommandInterceptor(tenant));
+        if (audit is not null)
+        {
+            options.AddInterceptors(new AuditChangesInterceptor(audit));
+        }
+
+        return new ProbeDbContext(options.Options, tenant);
     }
 
     /// <summary>Creates the probe table the way a module migration creates a business table.</summary>
     public static async Task CreateTableAsync(string migratorConnectionString)
     {
         await using var context = Create(migratorConnectionString, providerId: null);
-        var sql = context.Database.GenerateCreateScript() + RowLevelSecurity.ProviderIsolationSql(SchemaName, "notes");
+        var sql = context.Database.GenerateCreateScript()
+            + RowLevelSecurity.ProviderIsolationSql(SchemaName, "notes")
+            + RowLevelSecurity.ProviderIsolationSql(SchemaName, "care_records");
         await PostgresFixture.ExecuteAsync(migratorConnectionString, sql);
     }
-
-    private sealed record FixedTenantContext(Guid? ProviderId) : ITenantContext;
 }
+
+public sealed record FixedTenantContext(Guid? ProviderId) : ITenantContext;

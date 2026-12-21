@@ -3,6 +3,7 @@ using System.Reflection;
 using System.Text.RegularExpressions;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata;
+using VitalCare.Shared.Infrastructure.Auditing;
 using VitalCare.Shared.Kernel;
 
 namespace VitalCare.Shared.Infrastructure.Persistence;
@@ -39,6 +40,7 @@ public abstract partial class ModuleDbContext : DbContext
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         modelBuilder.HasDefaultSchema(Schema);
+        modelBuilder.ApplyConfiguration(new AuditEntryConfiguration());
         modelBuilder.ApplyConfigurationsFromAssembly(GetType().Assembly);
 
         foreach (var entityType in modelBuilder.Model.GetEntityTypes())

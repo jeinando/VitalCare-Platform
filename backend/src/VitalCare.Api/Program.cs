@@ -1,9 +1,11 @@
 using VitalCare.Modules.Identity.Infrastructure;
 using VitalCare.Modules.Providers.Infrastructure;
+using VitalCare.Shared.Infrastructure;
 
 var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddOpenApi();
+builder.Services.AddAuditLog(builder.Configuration);
 builder.Services.AddIdentityModule(builder.Configuration);
 builder.Services.AddProvidersModule(builder.Configuration);
 

@@ -13,6 +13,7 @@ Each ADR follows the [MADR](https://adr.github.io/madr/) format and records a de
 | [ADR-007](0007-azure-cloud-provider.md) | Azure as the cloud provider | Accepted |
 | [ADR-008](0008-code-structure-clean-architecture.md) | Code structure with Clean Architecture and Clean Code | Accepted |
 | [ADR-009](0009-provider-isolation-row-level-security.md) | Provider isolation with row-level security and database roles | Accepted |
+| [ADR-010](0010-audit-log.md) | Audit log for patient and payment data | Accepted |
 
 ## Follow-up ADRs (during project setup)
 
@@ -22,4 +23,4 @@ Each ADR follows the [MADR](https://adr.github.io/madr/) format and records a de
 
 ## Changing a decision
 
-Open a pull request that edits the ADR so it states the new decision, and explain the reason for the change in the pull request description. For a new decision, copy the structure of an existing ADR and number it sequentially (`0009-short-title.md`).
+Open a pull request that edits the ADR so it states the new decision, and explain the reason for the change in the pull request description. For a new decision, copy the structure of an existing ADR and number it sequentially (`0011-short-title.md`).
