@@ -3,6 +3,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Design;
 using Npgsql;
 using Testcontainers.PostgreSql;
+using VitalCare.Shared.Infrastructure.Persistence;
 
 namespace VitalCare.Shared.Infrastructure.IntegrationTests;
 
@@ -75,9 +76,11 @@ public sealed class PostgresFixture : IAsyncLifetime
         }
     }
 
+    /// <summary>Every module, plus Shared.Infrastructure, which owns the audit schema (ADR-010).</summary>
     private static IEnumerable<Type> ModuleDbContextFactories() =>
         Directory.GetFiles(AppContext.BaseDirectory, "VitalCare.Modules.*.Infrastructure.dll")
             .Select(Assembly.LoadFrom)
+            .Append(typeof(ModuleDbContext).Assembly)
             .SelectMany(assembly => assembly.GetTypes())
             .Where(type => !type.IsAbstract && type.GetInterfaces().Any(IsDesignTimeFactory));
 

@@ -123,13 +123,13 @@ jobs:
       - run: dotnet tool restore
       # dotnet ef reads project metadata without restoring, so the packages must be restored first.
       - run: dotnet restore VitalCare.slnx
-      - name: Build one migration bundle per module
+      # Shared.Infrastructure owns the audit schema (ADR-010), so it has migrations like a module.
+      - name: Build one migration bundle per module and for the audit log
         run: |
-          for project in src/Modules/*/*.Infrastructure; do
+          for project in src/Modules/*/*.Infrastructure src/Shared/VitalCare.Shared.Infrastructure; do
             if [ -d "$project/Persistence/Migrations" ]; then
-              module=$(basename "$(dirname "$project")")
               dotnet ef migrations bundle --project "$project" --startup-project "$project" \
-                --configuration Release --output "bundles/$module"
+                --configuration Release --output "bundles/$(basename "$project")"
             fi
           done
       - name: Apply the migrations as vitalcare_migrator, twice (the second run must change nothing)
