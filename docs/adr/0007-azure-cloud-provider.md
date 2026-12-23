@@ -38,6 +38,15 @@ Host the platform on **Azure**, with the public site staying on Vercel:
 
 Rules: infrastructure defined as code (Bicep), two environments (staging and production), budget alerts from the first day, and the region chosen after confirming that every service is available there.
 
+Environment layout (TEC-03):
+
+- **Region**: Central US, which offers every service above and granted the App Service quota (East US 2 did not, for a new subscription).
+- **Subscription**: one subscription with one resource group per environment (`rg-vitalcare-staging`, `rg-vitalcare-production`). Both environments use the same templates and tiers.
+- **Network**: PostgreSQL has no public endpoint. It sits in a delegated subnet of the environment's virtual network, and the API reaches it through App Service VNet integration. Key Vault and Blob Storage keep public endpoints, guarded by Entra ID role-based access only (no access keys).
+- **Database credentials**: the roles of ADR-009 keep password authentication; the passwords live in Key Vault and the API reads them through its managed identity.
+- **Deployment**: a GitHub Actions workflow signs in to Azure with OIDC (federated identity, no stored credentials) and deploys staging first, then production after a manual approval.
+- **Budget**: US$75 a month for the whole subscription, with email alerts at 50%, 80% and 100%.
+
 ## Consequences
 
 - Positive: backups, patching and TLS certificates are managed by the platform.

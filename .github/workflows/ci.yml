@@ -143,3 +143,16 @@ jobs:
           owners=$(psql -tAc "SELECT string_agg(DISTINCT tableowner, ',') FROM pg_tables WHERE schemaname NOT IN ('pg_catalog', 'information_schema')")
           echo "Table owners: $owners"
           test "$owners" = "vitalcare_owner"
+
+  infra:
+    name: Infra (Bicep lint and build)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Lint and build the templates and parameter files
+        env:
+          POSTGRES_ADMIN_PASSWORD: ci-placeholder-not-deployed
+        run: |
+          az bicep install
+          for template in infra/azure/*.bicep; do az bicep lint --file "$template"; done
+          for params in infra/azure/*.bicepparam; do az bicep build-params --file "$params" --stdout > /dev/null; done
