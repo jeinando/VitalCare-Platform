@@ -1,0 +1,172 @@
+// One VitalCare environment (staging or production) in its own resource group (ADR-007).
+// Deployed by .github/workflows/infra.yml; see infra/README.md for the one-time setup.
+
+@allowed(['staging', 'production'])
+param environmentName string
+
+param location string = resourceGroup().location
+
+@secure()
+@description('PostgreSQL administrator password. Comes from a GitHub environment secret and is copied to Key Vault.')
+param postgresAdminPassword string
+
+var suffix = uniqueString(resourceGroup().id)
+var postgresAdminLogin = 'vitalcare_admin'
+
+// Built-in role definition ids.
+var keyVaultSecretsUserRoleId = '4633458b-17de-408a-b874-0445c86b69e6' // gitleaks:allow (public built-in role id)
+var storageBlobDataContributorRoleId = 'ba92f5b4-2d11-453d-a403-e96b0029c9fe'
+
+// Network: the database has no public endpoint; the API reaches it through VNet integration.
+resource vnet 'Microsoft.Network/virtualNetworks@2024-05-01' = {
+  name: 'vnet-vitalcare-${environmentName}'
+  location: location
+  properties: {
+    addressSpace: { addressPrefixes: ['10.0.0.0/16'] }
+    subnets: [
+      {
+        name: 'app'
+        properties: {
+          addressPrefix: '10.0.1.0/24'
+          delegations: [{ name: 'web', properties: { serviceName: 'Microsoft.Web/serverFarms' } }]
+        }
+      }
+      {
+        name: 'database'
+        properties: {
+          addressPrefix: '10.0.2.0/24'
+          delegations: [{ name: 'postgres', properties: { serviceName: 'Microsoft.DBforPostgreSQL/flexibleServers' } }]
+        }
+      }
+    ]
+  }
+}
+
+resource postgresDnsZone 'Microsoft.Network/privateDnsZones@2024-06-01' = {
+  name: 'vitalcare-${environmentName}.private.postgres.database.azure.com'
+  location: 'global'
+}
+
+resource postgresDnsLink 'Microsoft.Network/privateDnsZones/virtualNetworkLinks@2024-06-01' = {
+  parent: postgresDnsZone
+  name: vnet.name
+  location: 'global'
+  properties: {
+    registrationEnabled: false
+    virtualNetwork: { id: vnet.id }
+  }
+}
+
+// Smallest tier, scale only with real usage (ADR-007). TLS is required by default.
+resource postgres 'Microsoft.DBforPostgreSQL/flexibleServers@2024-08-01' = {
+  name: 'psql-vitalcare-${environmentName}-${suffix}'
+  location: location
+  sku: { name: 'Standard_B1ms', tier: 'Burstable' }
+  properties: {
+    version: '17'
+    administratorLogin: postgresAdminLogin
+    administratorLoginPassword: postgresAdminPassword
+    storage: { storageSizeGB: 32, autoGrow: 'Enabled' }
+    backup: { backupRetentionDays: 7, geoRedundantBackup: 'Disabled' }
+    highAvailability: { mode: 'Disabled' }
+    network: {
+      publicNetworkAccess: 'Disabled'
+      delegatedSubnetResourceId: vnet.properties.subnets[1].id
+      privateDnsZoneArmResourceId: postgresDnsZone.id
+    }
+  }
+  dependsOn: [postgresDnsLink]
+}
+
+resource database 'Microsoft.DBforPostgreSQL/flexibleServers/databases@2024-08-01' = {
+  parent: postgres
+  name: 'vitalcare'
+}
+
+// ponytail: Key Vault and Storage keep public endpoints guarded by Entra ID RBAC only;
+// add private endpoints if a review asks for network isolation of these too.
+resource keyVault 'Microsoft.KeyVault/vaults@2024-11-01' = {
+  name: 'kv-vc-${environmentName == 'production' ? 'prod' : 'stg'}-${take(suffix, 8)}'
+  location: location
+  properties: {
+    tenantId: subscription().tenantId
+    sku: { family: 'A', name: 'standard' }
+    enableRbacAuthorization: true
+    enableSoftDelete: true
+    enablePurgeProtection: true
+  }
+}
+
+resource postgresAdminPasswordSecret 'Microsoft.KeyVault/vaults/secrets@2024-11-01' = {
+  parent: keyVault
+  name: 'postgres-admin-password'
+  properties: { value: postgresAdminPassword }
+}
+
+// Receipts and quote PDFs: private, no shared keys, access only through managed identity.
+resource storage 'Microsoft.Storage/storageAccounts@2024-01-01' = {
+  name: take('stvc${environmentName == 'production' ? 'prod' : 'stg'}${suffix}', 24)
+  location: location
+  sku: { name: 'Standard_LRS' }
+  kind: 'StorageV2'
+  properties: {
+    minimumTlsVersion: 'TLS1_2'
+    supportsHttpsTrafficOnly: true
+    allowBlobPublicAccess: false
+    allowSharedKeyAccess: false
+  }
+}
+
+resource appServicePlan 'Microsoft.Web/serverfarms@2024-04-01' = {
+  name: 'asp-vitalcare-${environmentName}'
+  location: location
+  kind: 'linux'
+  sku: { name: 'B1' }
+  properties: { reserved: true }
+}
+
+resource api 'Microsoft.Web/sites@2024-04-01' = {
+  name: 'app-vitalcare-${environmentName}-${suffix}'
+  location: location
+  kind: 'app,linux'
+  identity: { type: 'SystemAssigned' }
+  properties: {
+    serverFarmId: appServicePlan.id
+    httpsOnly: true
+    virtualNetworkSubnetId: vnet.properties.subnets[0].id
+    siteConfig: {
+      linuxFxVersion: 'DOTNETCORE|10.0'
+      alwaysOn: true
+      vnetRouteAllEnabled: true
+      minTlsVersion: '1.2'
+      ftpsState: 'Disabled'
+      appSettings: [
+        { name: 'ASPNETCORE_ENVIRONMENT', value: environmentName == 'production' ? 'Production' : 'Staging' }
+      ]
+    }
+  }
+}
+
+resource apiReadsSecrets 'Microsoft.Authorization/roleAssignments@2022-04-01' = {
+  scope: keyVault
+  name: guid(keyVault.id, api.id, keyVaultSecretsUserRoleId)
+  properties: {
+    roleDefinitionId: subscriptionResourceId('Microsoft.Authorization/roleDefinitions', keyVaultSecretsUserRoleId)
+    principalId: api.identity.principalId
+    principalType: 'ServicePrincipal'
+  }
+}
+
+resource apiUsesBlobs 'Microsoft.Authorization/roleAssignments@2022-04-01' = {
+  scope: storage
+  name: guid(storage.id, api.id, storageBlobDataContributorRoleId)
+  properties: {
+    roleDefinitionId: subscriptionResourceId('Microsoft.Authorization/roleDefinitions', storageBlobDataContributorRoleId)
+    principalId: api.identity.principalId
+    principalType: 'ServicePrincipal'
+  }
+}
+
+output apiName string = api.name
+output postgresHost string = postgres.properties.fullyQualifiedDomainName
+output keyVaultName string = keyVault.name
