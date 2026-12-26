@@ -44,7 +44,7 @@ Environment layout (TEC-03):
 - **Subscription**: one subscription with one resource group per environment (`rg-vitalcare-staging`, `rg-vitalcare-production`). Both environments use the same templates and tiers.
 - **Network**: PostgreSQL has no public endpoint. It sits in a delegated subnet of the environment's virtual network, and the API reaches it through App Service VNet integration. Key Vault and Blob Storage keep public endpoints, guarded by Entra ID role-based access only (no access keys).
 - **Database credentials**: the roles of ADR-009 keep password authentication; the passwords live in Key Vault and the API reads them through its managed identity.
-- **Deployment**: a GitHub Actions workflow signs in to Azure with OIDC (federated identity, no stored credentials) and deploys staging first, then production after a manual approval.
+- **Deployment**: a GitHub Actions workflow signs in to Azure with OIDC (federated identity, no stored credentials) and deploys staging on every infrastructure change. Production is deployed only from a manual run that asks for it, after staging and a manual approval.
 - **Budget**: US$75 a month for the whole subscription, with email alerts at 50%, 80% and 100%.
 
 ## Consequences

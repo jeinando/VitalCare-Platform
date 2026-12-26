@@ -4,7 +4,7 @@
 - `azure/`: Bicep templates for staging and production (TEC-03, ADR-007).
   - `main.bicep`: one environment (network, PostgreSQL, Key Vault, Blob Storage, App Service), with `staging.bicepparam` and `production.bicepparam`.
   - `budget.bicep`: the monthly subscription budget and its alerts.
-  - `.github/workflows/infra.yml` deploys `main.bicep` on every change merged to `main`, staging first and then production.
+  - `.github/workflows/infra.yml` deploys `main.bicep` to staging on every infrastructure change merged to `main`. To deploy production, run it by hand with the production option (`gh workflow run infra.yml -f production=true`) and approve the deployment; staging is deployed first.
 
 ## One-time Azure setup
 

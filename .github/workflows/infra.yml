@@ -1,12 +1,17 @@
 name: Infra
 
-# Deploys the Azure infrastructure (TEC-03, ADR-007): staging first, then production.
-# Production waits for the approval set on its GitHub environment. Setup: infra/README.md.
+# Deploys the Azure infrastructure (TEC-03, ADR-007). A push deploys staging only.
+# Production needs a manual run with the production option, and the approval set on its GitHub environment. Setup: infra/README.md.
 on:
   push:
     branches: [main]
     paths: ['infra/azure/**', '.github/workflows/infra.yml']
   workflow_dispatch:
+    inputs:
+      production:
+        description: Deploy production after staging
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -41,6 +46,7 @@ jobs:
     name: Deploy production
     runs-on: ubuntu-latest
     needs: staging
+    if: inputs.production
     environment: production
     steps:
       - uses: actions/checkout@v4
