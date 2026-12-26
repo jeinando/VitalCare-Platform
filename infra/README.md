@@ -26,7 +26,7 @@ Run these as the subscription owner, before the first merge that touches `infra/
      az ad app federated-credential create --id "$app_id" --parameters "{
        \"name\": \"github-$env\",
        \"issuer\": \"https://token.actions.githubusercontent.com\",
-       \"subject\": \"repo:jeinando/VitalCare-Platform:environment:$env\",
+       \"subject\": \"repo:jeinando@193164271/VitalCare-Platform@1473642552:environment:$env\",
        \"audiences\": [\"api://AzureADTokenExchange\"]
      }"
      # Contributor creates the resources; Role Based Access Control Administrator lets the
@@ -37,6 +37,8 @@ Run these as the subscription owner, before the first merge that touches `infra/
      done
    done
    ```
+
+   GitHub puts the numeric owner and repository IDs in the subject, and Azure compares it exactly. If the login fails with `AADSTS700213`, copy the subject from the error in the workflow log.
 
 3. In GitHub, create the `staging` and `production` environments. Add a required reviewer to `production`. In each environment, set:
    - variables `AZURE_CLIENT_ID` (the `app_id` above), `AZURE_TENANT_ID` and `AZURE_SUBSCRIPTION_ID`;
