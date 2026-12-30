@@ -27,7 +27,8 @@ public sealed class PostgresFixture : IAsyncLifetime
     public async Task InitializeAsync()
     {
         await _container.StartAsync();
-        await ExecuteAsync(SuperuserConnectionString, await File.ReadAllTextAsync(RolesScriptPath()));
+        await ExecuteScriptAsync("roles.sql");
+        await ExecuteScriptAsync("local-passwords.sql");
         await ApplyModuleMigrationsAsync();
         await ProbeDbContext.CreateTableAsync(MigratorConnectionString);
     }
@@ -61,9 +62,12 @@ public sealed class PostgresFixture : IAsyncLifetime
         new NpgsqlConnectionStringBuilder(SuperuserConnectionString) { Username = username, Password = password }
             .ConnectionString;
 
-    private static string RolesScriptPath() => Path.Combine(AppContext.BaseDirectory, "roles.sql");
+    private async Task ExecuteScriptAsync(string fileName) =>
+        await ExecuteAsync(
+            SuperuserConnectionString,
+            await File.ReadAllTextAsync(Path.Combine(AppContext.BaseDirectory, fileName)));
 
-    /// <summary>Uses each module's design-time factory, the same configuration the migration bundle uses.</summary>
+    /// <summary>Uses each module's design-time factory, the same configuration the migration scripts use.</summary>
     private async Task ApplyModuleMigrationsAsync()
     {
         foreach (var factoryType in ModuleDbContextFactories())

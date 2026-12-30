@@ -1,18 +1,21 @@
 # Infrastructure
 
 - `local/docker-compose.yml`: PostgreSQL for local development (`docker compose -f infra/local/docker-compose.yml up -d`).
+- `database/`: the database roles and the scripts that build and apply the migrations (TEC-04, ADR-009), shared by CI and Azure.
 - `azure/`: Bicep templates for staging and production (TEC-03, ADR-007).
   - `main.bicep`: one environment (network, PostgreSQL, Key Vault, Blob Storage, App Service), with `staging.bicepparam` and `production.bicepparam`.
+  - `migrations.bicep` and `run-migrations.sh`: the short-lived container that applies the migrations inside the virtual network.
   - `budget.bicep`: the monthly subscription budget and its alerts.
-  - `.github/workflows/infra.yml` deploys `main.bicep` to staging on every infrastructure change merged to `main`. To deploy production, run it by hand with the production option (`gh workflow run infra.yml -f production=true`) and approve the deployment; staging is deployed first.
+  - `.github/workflows/infra.yml` deploys `main.bicep` to staging and applies the migrations on every infrastructure change or new migration merged to `main`. To deploy production, run it by hand with the production option (`gh workflow run infra.yml -f production=true`) and approve the deployment; staging is deployed first.
 
 ## One-time Azure setup
 
 Run these as the subscription owner, before the first merge that touches `infra/azure/`.
 
-1. Create the resource groups:
+1. Register the container service (the deployment identity cannot do it) and create the resource groups:
 
    ```bash
+   az provider register --namespace Microsoft.ContainerInstance --wait
    az group create --name rg-vitalcare-staging --location centralus
    az group create --name rg-vitalcare-production --location centralus
    ```
@@ -42,7 +45,7 @@ Run these as the subscription owner, before the first merge that touches `infra/
 
 3. In GitHub, create the `staging` and `production` environments. Add a required reviewer to `production`. In each environment, set:
    - variables `AZURE_CLIENT_ID` (the `app_id` above), `AZURE_TENANT_ID` and `AZURE_SUBSCRIPTION_ID`;
-   - secret `POSTGRES_ADMIN_PASSWORD`, a different generated password per environment (for example `openssl rand -base64 32`).
+   - secrets `POSTGRES_ADMIN_PASSWORD` and `POSTGRES_APP_PASSWORD`, each a different generated password per environment (for example `openssl rand -base64 32`).
 
 4. Deploy the budget (the email address stays out of the repository):
 
@@ -51,4 +54,4 @@ Run these as the subscription owner, before the first merge that touches `infra/
      --parameters contactEmails='["you@example.com"]'
    ```
 
-The template copies the PostgreSQL administrator password to Key Vault (`postgres-admin-password`). The application roles of ADR-009 and their passwords are created when the deployment applies the migrations (TEC-04).
+The template copies both passwords to Key Vault (`postgres-admin-password` and `postgres-app-password`). The deployment creates the roles of ADR-009 when it applies the migrations, and sets the password of `vitalcare_app` on every run.

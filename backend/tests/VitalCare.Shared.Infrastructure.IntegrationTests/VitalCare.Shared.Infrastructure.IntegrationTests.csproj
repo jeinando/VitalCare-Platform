@@ -26,7 +26,8 @@
   </ItemGroup>
 
   <ItemGroup>
-    <None Include="..\..\..\infra\local\initdb\01-roles.sql" Link="roles.sql" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="..\..\..\infra\database\roles.sql" Link="roles.sql" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="..\..\..\infra\local\local-passwords.sql" Link="local-passwords.sql" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 
 </Project>
