@@ -90,6 +90,22 @@
     "references": "ADR-002; expediente 25.826"
   },
   {
+    "id": "TEC-09",
+    "title": "Desplegar la API a staging",
+    "type": "technical",
+    "epic": "E0 Habilitadores técnicos",
+    "priority": "Must",
+    "points": 3,
+    "story": "Como equipo, quiero que la API se despliegue a staging desde el pipeline, para verificar cada historia en un ambiente real antes de producción.",
+    "acceptance_criteria": [
+      "Cada merge a main que cambia el backend despliega la API a staging, después de aplicar las migraciones pendientes",
+      "La API se conecta a PostgreSQL como vitalcare_app, con la contraseña leída de Key Vault mediante su identidad administrada",
+      "El pipeline falla si /health no responde correctamente después del despliegue",
+      "Producción se despliega solo de forma manual y con aprobación"
+    ],
+    "references": "ADR-007; ADR-009"
+  },
+  {
     "id": "HU-001",
     "title": "Registro con correo y contraseña",
     "type": "story",

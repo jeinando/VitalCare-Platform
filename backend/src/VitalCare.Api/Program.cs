@@ -23,7 +23,7 @@ if (app.Environment.IsDevelopment())
 
 app.UseHttpsRedirection();
 
-app.MapGet("/health", () => Results.Ok(new { status = "healthy" }));
+app.MapHealth();
 app.MapControllers();
 
 app.Run();
