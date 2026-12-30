@@ -154,12 +154,21 @@ resource api 'Microsoft.Web/sites@2024-04-01' = {
     virtualNetworkSubnetId: vnet.properties.subnets[0].id
     siteConfig: {
       linuxFxVersion: 'DOTNETCORE|10.0'
+      appCommandLine: 'dotnet VitalCare.Api.dll'
       alwaysOn: true
       vnetRouteAllEnabled: true
       minTlsVersion: '1.2'
       ftpsState: 'Disabled'
       appSettings: [
         { name: 'ASPNETCORE_ENVIRONMENT', value: environmentName == 'production' ? 'Production' : 'Staging' }
+        // App Service ends TLS and forwards the request: the real client IP is needed by the audit log (ADR-010).
+        { name: 'ASPNETCORE_FORWARDEDHEADERS_ENABLED', value: 'true' }
+        {
+          name: 'ConnectionStrings__VitalCare'
+          value: 'Host=${postgres.properties.fullyQualifiedDomainName};Database=${database.name};Username=vitalcare_app;SSL Mode=VerifyFull'
+        }
+        // Npgsql reads the password from this variable, so the connection string holds no secret.
+        { name: 'PGPASSWORD', value: '@Microsoft.KeyVault(SecretUri=${postgresAppPasswordSecret.properties.secretUri})' }
       ]
     }
   }

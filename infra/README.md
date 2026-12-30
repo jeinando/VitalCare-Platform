@@ -5,8 +5,9 @@
 - `azure/`: Bicep templates for staging and production (TEC-03, ADR-007).
   - `main.bicep`: one environment (network, PostgreSQL, Key Vault, Blob Storage, App Service), with `staging.bicepparam` and `production.bicepparam`.
   - `migrations.bicep` and `run-migrations.sh`: the short-lived container that applies the migrations inside the virtual network.
+  - `deploy-api.sh`: deploys the published API and checks `/health`.
   - `budget.bicep`: the monthly subscription budget and its alerts.
-  - `.github/workflows/infra.yml` deploys `main.bicep` to staging and applies the migrations on every infrastructure change or new migration merged to `main`. To deploy production, run it by hand with the production option (`gh workflow run infra.yml -f production=true`) and approve the deployment; staging is deployed first.
+  - `.github/workflows/infra.yml` deploys `main.bicep`, the migrations and the API to staging, in that order, on every infrastructure or backend change merged to `main`. To deploy production, run it by hand with the production option (`gh workflow run infra.yml -f production=true`) and approve the deployment; staging is deployed first.
 
 ## One-time Azure setup
 
