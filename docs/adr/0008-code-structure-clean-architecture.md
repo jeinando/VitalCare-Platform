@@ -63,14 +63,14 @@ Modules: Identity, Providers, Patients, Catalog, Quoting, Bookings, CareLog, Pay
 | --- | --- | --- |
 | Domain | Shared.Kernel | Entities, value objects, domain services, domain events, repository interfaces |
 | Application | Domain, own Contracts, other modules' Contracts | Use cases (command and query handlers), validators, ports for external services |
-| Infrastructure | Application, Domain, Shared.Infrastructure | EF Core mapping and migrations, repositories, external adapters, HTTP endpoints, module registration |
+| Infrastructure | Application, Domain, Shared.Infrastructure | EF Core mapping and migrations, repositories, external adapters, HTTP controllers, module registration |
 | Contracts | nothing | Public DTOs, integration events and the module facade interface |
 
 - A module never references another module's Domain, Application or Infrastructure. It only references its Contracts.
-- `VitalCare.Api` references each module's Infrastructure only to register it.
+- `VitalCare.Api` references each module's Infrastructure only to register it and its controllers.
 - Each module owns its own PostgreSQL schema and its own `DbContext`. Tables of one module are never queried from another.
 - Every business table carries `provider_id` (ADR-002).
-- `VitalCare.ArchitectureTests` (NetArchTest) fails the build if any rule above is broken.
+- `VitalCare.ArchitectureTests` (NetArchTest) fails the build if any rule above is broken. It also checks that controllers live in Infrastructure, do not use a `DbContext` and declare authorization on every action.
 
 ### Use cases
 
@@ -78,6 +78,49 @@ Modules: Identity, Providers, Patients, Catalog, Quoting, Bookings, CareLog, Pay
 - Handlers implement small own interfaces (`ICommandHandler<TCommand, TResult>`, `IQueryHandler<TQuery, TResult>`). Cross-cutting behavior (validation, logging, transactions, audit) is added with decorators.
 - No MediatR or AutoMapper: both moved to a commercial license in 2025 and the core should not depend on a licensed library. Mapping is explicit, or generated at compile time.
 - Expected failures (validation, not found, rule violated) return `Result<T>` with an `Error`. Exceptions are only for unexpected conditions.
+
+### HTTP layer
+
+Endpoints are **ASP.NET Core controllers**, not Minimal APIs. Both can keep the HTTP layer thin; controllers are the style the developer already knows, and one person maintains the platform. `/health` stays as a Minimal API endpoint in the host.
+
+- Controllers live in the module's Infrastructure project, in `Controllers/`. The folder is created with the module's first real endpoint. `VitalCare.Api` registers them with `AddControllers()` and one `AddApplicationPart()` per module.
+- A controller receives the request, calls one handler and translates the `Result<T>`. It has no business rules and does not use a `DbContext`.
+- Requests and responses are records next to the controller. Domain entities never cross the HTTP boundary.
+- Every action declares `[Authorize(Policy = ...)]` or `[AllowAnonymous]` itself, so its access is visible where it is defined.
+- `ToProblem()` (Shared.Infrastructure) is the only translation from `Error` to `ProblemDetails`. It sends the error code and never the description, which could contain personal data. Requests that fail model binding use the same format and do not repeat the submitted values.
+
+| `ErrorType` | HTTP status |
+| --- | --- |
+| `Validation` | 400 |
+| `Unauthorized` | 401 |
+| `Forbidden` | 403 |
+| `NotFound` | 404 |
+| `Conflict` | 409 |
+| `Failure` (a business rule was not met) | 422 |
+
+Example, with illustrative names:
+
+```csharp
+[ApiController]
+[Route("catalog/services")]
+public sealed class ServicesController(
+    IQueryHandler<GetServiceQuery, ServiceDetails> getService) : ControllerBase
+{
+    [HttpGet("{id:guid}")]
+    [AllowAnonymous]
+    public async Task<ActionResult<ServiceResponse>> Get(Guid id, CancellationToken cancellationToken)
+    {
+        var result = await getService.HandleAsync(new GetServiceQuery(id), cancellationToken);
+        return result.IsSuccess ? Ok(ServiceResponse.From(result.Value)) : result.Error.ToProblem();
+    }
+}
+
+public sealed record ServiceResponse(Guid Id, string Name, string Description)
+{
+    public static ServiceResponse From(ServiceDetails service) =>
+        new(service.Id, service.Name, service.Description);
+}
+```
 
 ### Clean Code rules
 
@@ -105,4 +148,5 @@ Modules: Identity, Providers, Patients, Catalog, Quoting, Bookings, CareLog, Pay
 - Positive: a module can later become its own service by keeping its Contracts and replacing in-process calls with HTTP or messages.
 - Negative: four projects per module add setup work. The script `scripts/new_module.py` creates them and updates the solution.
 - Negative: no mediator library means a little own infrastructure code to maintain.
+- Negative: controllers need more ceremony than Minimal APIs (a class, attributes and explicit registration per module).
 - Follow-up: the public site shares nothing with the monorepo. If it needs the design tokens, they are published as a package from `web/packages/ui`.

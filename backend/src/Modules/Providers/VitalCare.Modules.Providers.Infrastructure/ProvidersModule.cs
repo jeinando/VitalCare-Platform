@@ -1,4 +1,3 @@
-using Microsoft.AspNetCore.Routing;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using VitalCare.Modules.Providers.Infrastructure.Persistence;
@@ -13,10 +12,5 @@ public static class ProvidersModule
         IConfiguration configuration)
     {
         return services.AddModuleDbContext<ProvidersDbContext>(configuration, ProvidersDbContext.SchemaName);
-    }
-
-    public static IEndpointRouteBuilder MapProvidersEndpoints(this IEndpointRouteBuilder endpoints)
-    {
-        return endpoints;
     }
 }

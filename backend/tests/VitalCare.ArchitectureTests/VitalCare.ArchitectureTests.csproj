@@ -22,6 +22,8 @@
   <ItemGroup>
     <!-- Every module is picked up automatically, so a new module is checked without editing this file. -->
     <ProjectReference Include="..\..\src\Modules\**\*.csproj" />
+    <!-- The host is checked too: controllers belong to the modules. -->
+    <ProjectReference Include="..\..\src\VitalCare.Api\VitalCare.Api.csproj" />
   </ItemGroup>
 
 </Project>

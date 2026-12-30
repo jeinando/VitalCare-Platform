@@ -5,8 +5,25 @@ Usage: python3 scripts/new_module.py <ModuleName>
 
 Creates Domain, Application, Infrastructure and Contracts projects under
 backend/src/Modules/<ModuleName>/ and regenerates backend/VitalCare.slnx.
-After running it, reference the Infrastructure project from VitalCare.Api and call
-Add<ModuleName>Module / Map<ModuleName>Endpoints in Program.cs.
+After running it, reference the Infrastructure project from VitalCare.Api and, in Program.cs,
+call Add<ModuleName>Module and add .AddApplicationPart(typeof(<ModuleName>Module).Assembly)
+to AddControllers().
+
+No controller is created: add Infrastructure/Controllers/ with the first real endpoint. A
+controller only calls a handler and translates its result (full example in ADR-008):
+
+    [ApiController]
+    [Route("<resources>")]
+    public sealed class <Resources>Controller(IQueryHandler<TQuery, TResult> handler) : ControllerBase
+    {
+        [HttpGet]
+        [Authorize(Policy = "<policy>")]  // or [AllowAnonymous]; one of them on every action
+        public async Task<ActionResult<TResponse>> Get(CancellationToken cancellationToken)
+        {
+            var result = await handler.HandleAsync(new TQuery(), cancellationToken);
+            return result.IsSuccess ? Ok(TResponse.From(result.Value)) : result.Error.ToProblem();
+        }
+    }
 """
 
 from __future__ import annotations
@@ -54,8 +71,7 @@ def csproj(module: str, layer: str) -> str:
     return SDK.format(sdk=sdk, body=body)
 
 
-MODULE_REGISTRATION = '''using Microsoft.AspNetCore.Routing;
-using Microsoft.Extensions.Configuration;
+MODULE_REGISTRATION = '''using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace VitalCare.Modules.{module}.Infrastructure;
@@ -67,11 +83,6 @@ public static class {module}Module
         IConfiguration configuration)
     {{
         return services;
-    }}
-
-    public static IEndpointRouteBuilder Map{module}Endpoints(this IEndpointRouteBuilder endpoints)
-    {{
-        return endpoints;
     }}
 }}
 '''

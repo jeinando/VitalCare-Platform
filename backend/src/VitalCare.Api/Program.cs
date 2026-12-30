@@ -1,10 +1,15 @@
 using VitalCare.Modules.Identity.Infrastructure;
 using VitalCare.Modules.Providers.Infrastructure;
 using VitalCare.Shared.Infrastructure;
+using VitalCare.Shared.Infrastructure.Http;
 
 var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddOpenApi();
+builder.Services.AddControllers()
+    .AddErrorProblemDetails()
+    .AddApplicationPart(typeof(IdentityModule).Assembly)
+    .AddApplicationPart(typeof(ProvidersModule).Assembly);
 builder.Services.AddAuditLog(builder.Configuration);
 builder.Services.AddIdentityModule(builder.Configuration);
 builder.Services.AddProvidersModule(builder.Configuration);
@@ -19,8 +24,7 @@ if (app.Environment.IsDevelopment())
 app.UseHttpsRedirection();
 
 app.MapGet("/health", () => Results.Ok(new { status = "healthy" }));
-app.MapIdentityEndpoints();
-app.MapProvidersEndpoints();
+app.MapControllers();
 
 app.Run();
 

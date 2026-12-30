@@ -19,9 +19,10 @@ Web and mobile platform to quote, book, pay for and follow home care services in
 
 - Dependency direction: Domain depends only on the kernel; Application on Domain and Contracts; Infrastructure on Application and Domain; Contracts on nothing. A module uses another module only through its Contracts. `backend/tests/VitalCare.ArchitectureTests` enforces this; never weaken those tests to make a change pass.
 - Use cases are folders with a command or query, a handler and a validator. Handlers implement `ICommandHandler` / `IQueryHandler` from the kernel. Do not add MediatR or AutoMapper (commercial licenses). Expected failures return `Result<T>`; exceptions are only for unexpected conditions.
-- Create new modules with `python3 scripts/new_module.py <Name>`, then reference its Infrastructure project from `VitalCare.Api` and call its `Add<Name>Module` / `Map<Name>Endpoints` in `Program.cs`.
+- Create new modules with `python3 scripts/new_module.py <Name>`, then reference its Infrastructure project from `VitalCare.Api` call its `Add<Name>Module` in `Program.cs` and add its assembly to `AddControllers()` with `AddApplicationPart`.
 - Code, identifiers, comments, commit messages and technical docs are in English. User-facing text is Spanish and lives in localization resources. The backlog is in Spanish.
 - No secrets or real personal data in the repo. Health fields are encrypted and never logged. Every endpoint declares its authorization policy.
+- HTTP endpoints are thin controllers in the module's Infrastructure project, folder `Controllers/`, created with the first real endpoint (pattern in ADR-008). They call a handler, use request and response records (never Domain entities) and turn an `Error` into a response with `ToProblem()`. Every action declares `[Authorize(Policy = ...)]` or `[AllowAnonymous]`. Do not add Minimal API endpoints; `/health` is the only one.
 - Do not add a dependency without checking its license and maintenance status.
 - Do not push to `main`. Work on a branch (`<type>/<issue>-<description>`), use Conventional Commits and open a pull request.
 

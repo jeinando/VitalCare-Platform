@@ -52,7 +52,10 @@ Breaking changes add `!` after the scope and a `BREAKING CHANGE:` line in the bo
 - Modules talk to each other only through `Contracts`.
 - Business rules go in Domain. Handlers in Application orchestrate; they do not contain rules that belong to an entity.
 - No `DbContext` or EF Core types outside Infrastructure.
-- Every endpoint declares its authorization policy explicitly. Endpoints that read or change patient data or payments write to the audit log.
+- HTTP endpoints are thin controllers in the module's Infrastructure project (`Controllers/`): receive the request, call one handler, translate the `Result<T>`. No business rules and no database access. The pattern is in ADR-008.
+- Requests and responses are records. Never receive or return a Domain entity.
+- Errors become `ProblemDetails` only through `ToProblem()`, which sends the error code and never the description.
+- Every action declares `[Authorize(Policy = ...)]` or `[AllowAnonymous]` explicitly. Endpoints that read or change patient data or payments write to the audit log.
 
 ## Security and privacy rules
 
