@@ -105,11 +105,7 @@ jobs:
           --health-retries 10
     env:
       PGHOST: localhost
-      PGUSER: vitalcare
-      PGPASSWORD: vitalcare_ci_only
       PGDATABASE: vitalcare
-      # Throwaway CI database; the password comes from infra/local/initdb/01-roles.sql.
-      MIGRATOR_CONNECTION: Host=localhost;Database=vitalcare;Username=vitalcare_migrator;Password=vitalcare_migrator_local_only
     defaults:
       run:
         working-directory: backend
@@ -118,27 +114,31 @@ jobs:
       - uses: actions/setup-dotnet@v4
         with:
           global-json-file: backend/global.json
-      - name: Create the database roles
-        run: psql -v ON_ERROR_STOP=1 -f ../infra/local/initdb/01-roles.sql
       - run: dotnet tool restore
       # dotnet ef reads project metadata without restoring, so the packages must be restored first.
       - run: dotnet restore VitalCare.slnx
-      # Shared.Infrastructure owns the audit schema (ADR-010), so it has migrations like a module.
-      - name: Build one migration bundle per module and for the audit log
+      - name: Build the migrations script
+        run: ../infra/database/build-migrations.sh "$RUNNER_TEMP/migrations.sql" && gzip "$RUNNER_TEMP/migrations.sql"
+      - name: Create an administrator that is not a superuser, as in Azure
+        env:
+          PGUSER: vitalcare
+          PGPASSWORD: vitalcare_ci_only
         run: |
-          for project in src/Modules/*/*.Infrastructure src/Shared/VitalCare.Shared.Infrastructure; do
-            if [ -d "$project/Persistence/Migrations" ]; then
-              dotnet ef migrations bundle --project "$project" --startup-project "$project" \
-                --configuration Release --output "bundles/$(basename "$project")"
-            fi
-          done
-      - name: Apply the migrations as vitalcare_migrator, twice (the second run must change nothing)
+          psql -v ON_ERROR_STOP=1 \
+            -c "CREATE ROLE vitalcare_admin LOGIN CREATEDB CREATEROLE PASSWORD 'vitalcare_ci_only'" \
+            -c "ALTER DATABASE vitalcare OWNER TO vitalcare_admin"
+      - name: Run the deployment script twice (the second run must change nothing)
+        env:
+          PGUSER: vitalcare_admin
+          PGPASSWORD: vitalcare_ci_only
+          APP_PASSWORD: vitalcare_app_ci_only
         run: |
-          for bundle in bundles/*; do
-            "$bundle" --connection "$MIGRATOR_CONNECTION"
-            "$bundle" --connection "$MIGRATOR_CONNECTION"
-          done
+          ../infra/database/migrate.sh "$RUNNER_TEMP/migrations.sql.gz"
+          ../infra/database/migrate.sh "$RUNNER_TEMP/migrations.sql.gz"
       - name: Check that the tables belong to vitalcare_owner
+        env:
+          PGUSER: vitalcare_app
+          PGPASSWORD: vitalcare_app_ci_only
         run: |
           owners=$(psql -tAc "SELECT string_agg(DISTINCT tableowner, ',') FROM pg_tables WHERE schemaname NOT IN ('pg_catalog', 'information_schema')")
           echo "Table owners: $owners"
@@ -152,6 +152,11 @@ jobs:
       - name: Lint and build the templates and parameter files
         env:
           POSTGRES_ADMIN_PASSWORD: ci-placeholder-not-deployed
+          POSTGRES_APP_PASSWORD: ci-placeholder-not-deployed
+          ENVIRONMENT_NAME: staging
+          POSTGRES_HOST: ci-placeholder
+          POSTGRES_ADMIN_LOGIN: ci-placeholder
+          MIGRATIONS_GZIP_BASE64: ci-placeholder
         run: |
           az bicep install
           for template in infra/azure/*.bicep; do az bicep lint --file "$template"; done

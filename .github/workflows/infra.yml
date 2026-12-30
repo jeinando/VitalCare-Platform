@@ -1,11 +1,15 @@
 name: Infra
 
-# Deploys the Azure infrastructure (TEC-03, ADR-007). A push deploys staging only.
+# Deploys the Azure infrastructure (TEC-03, ADR-007) and then applies the database migrations (TEC-04, ADR-009). A push deploys staging only.
 # Production needs a manual run with the production option, and the approval set on its GitHub environment. Setup: infra/README.md.
 on:
   push:
     branches: [main]
-    paths: ['infra/azure/**', '.github/workflows/infra.yml']
+    paths:
+      - 'infra/azure/**'
+      - 'infra/database/**'
+      - 'backend/src/**/Persistence/Migrations/**'
+      - '.github/workflows/infra.yml'
   workflow_dispatch:
     inputs:
       production:
@@ -28,6 +32,9 @@ jobs:
     environment: staging
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: backend/global.json
       - uses: azure/login@v3
         with:
           client-id: ${{ vars.AZURE_CLIENT_ID }}
@@ -36,11 +43,23 @@ jobs:
       - name: Deploy main.bicep
         env:
           POSTGRES_ADMIN_PASSWORD: ${{ secrets.POSTGRES_ADMIN_PASSWORD }}
+          POSTGRES_APP_PASSWORD: ${{ secrets.POSTGRES_APP_PASSWORD }}
         run: >
           az deployment group create
           --resource-group rg-vitalcare-staging
           --template-file infra/azure/main.bicep
           --parameters infra/azure/staging.bicepparam
+      - name: Build the migrations script
+        working-directory: backend
+        run: |
+          dotnet tool restore
+          dotnet restore VitalCare.slnx
+          ../infra/database/build-migrations.sh "$RUNNER_TEMP/migrations.sql"
+      - name: Apply the migrations
+        env:
+          POSTGRES_ADMIN_PASSWORD: ${{ secrets.POSTGRES_ADMIN_PASSWORD }}
+          POSTGRES_APP_PASSWORD: ${{ secrets.POSTGRES_APP_PASSWORD }}
+        run: infra/azure/run-migrations.sh staging "$RUNNER_TEMP/migrations.sql"
 
   production:
     name: Deploy production
@@ -50,6 +69,9 @@ jobs:
     environment: production
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: backend/global.json
       - uses: azure/login@v3
         with:
           client-id: ${{ vars.AZURE_CLIENT_ID }}
@@ -58,8 +80,20 @@ jobs:
       - name: Deploy main.bicep
         env:
           POSTGRES_ADMIN_PASSWORD: ${{ secrets.POSTGRES_ADMIN_PASSWORD }}
+          POSTGRES_APP_PASSWORD: ${{ secrets.POSTGRES_APP_PASSWORD }}
         run: >
           az deployment group create
           --resource-group rg-vitalcare-production
           --template-file infra/azure/main.bicep
           --parameters infra/azure/production.bicepparam
+      - name: Build the migrations script
+        working-directory: backend
+        run: |
+          dotnet tool restore
+          dotnet restore VitalCare.slnx
+          ../infra/database/build-migrations.sh "$RUNNER_TEMP/migrations.sql"
+      - name: Apply the migrations
+        env:
+          POSTGRES_ADMIN_PASSWORD: ${{ secrets.POSTGRES_ADMIN_PASSWORD }}
+          POSTGRES_APP_PASSWORD: ${{ secrets.POSTGRES_APP_PASSWORD }}
+        run: infra/azure/run-migrations.sh production "$RUNNER_TEMP/migrations.sql"

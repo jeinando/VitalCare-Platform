@@ -10,6 +10,10 @@ param location string = resourceGroup().location
 @description('PostgreSQL administrator password. Comes from a GitHub environment secret and is copied to Key Vault.')
 param postgresAdminPassword string
 
+@secure()
+@description('Password of vitalcare_app, the role the API connects with (ADR-009). Same origin as the administrator password.')
+param postgresAppPassword string
+
 var suffix = uniqueString(resourceGroup().id)
 var postgresAdminLogin = 'vitalcare_admin'
 
@@ -36,6 +40,14 @@ resource vnet 'Microsoft.Network/virtualNetworks@2024-05-01' = {
         properties: {
           addressPrefix: '10.0.2.0/24'
           delegations: [{ name: 'postgres', properties: { serviceName: 'Microsoft.DBforPostgreSQL/flexibleServers' } }]
+        }
+      }
+      {
+        // Containers that need the database during a deployment (migrations.bicep).
+        name: 'jobs'
+        properties: {
+          addressPrefix: '10.0.3.0/24'
+          delegations: [{ name: 'containers', properties: { serviceName: 'Microsoft.ContainerInstance/containerGroups' } }]
         }
       }
     ]
@@ -101,6 +113,12 @@ resource postgresAdminPasswordSecret 'Microsoft.KeyVault/vaults/secrets@2024-11-
   parent: keyVault
   name: 'postgres-admin-password'
   properties: { value: postgresAdminPassword }
+}
+
+resource postgresAppPasswordSecret 'Microsoft.KeyVault/vaults/secrets@2024-11-01' = {
+  parent: keyVault
+  name: 'postgres-app-password'
+  properties: { value: postgresAppPassword }
 }
 
 // Receipts and quote PDFs: private, no shared keys, access only through managed identity.
@@ -169,4 +187,5 @@ resource apiUsesBlobs 'Microsoft.Authorization/roleAssignments@2022-04-01' = {
 
 output apiName string = api.name
 output postgresHost string = postgres.properties.fullyQualifiedDomainName
+output postgresAdminLogin string = postgresAdminLogin
 output keyVaultName string = keyVault.name

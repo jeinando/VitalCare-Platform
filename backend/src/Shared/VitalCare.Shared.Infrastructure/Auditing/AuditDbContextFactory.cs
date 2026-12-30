@@ -5,8 +5,8 @@ using VitalCare.Shared.Infrastructure.Tenancy;
 namespace VitalCare.Shared.Infrastructure.Auditing;
 
 /// <summary>
-/// Used only by the dotnet-ef tool to create migrations and bundles. It never connects:
-/// the bundle receives the real connection string with --connection.
+/// Used only by the dotnet-ef tool to create migrations and their SQL scripts. It never connects:
+/// infra/database/migrate.sh runs the scripts.
 /// </summary>
 internal sealed class AuditDbContextFactory : IDesignTimeDbContextFactory<AuditDbContext>
 {
