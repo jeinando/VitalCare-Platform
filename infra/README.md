@@ -3,11 +3,12 @@
 - `local/docker-compose.yml`: PostgreSQL for local development (`docker compose -f infra/local/docker-compose.yml up -d`).
 - `database/`: the database roles and the scripts that build and apply the migrations (TEC-04, ADR-009), shared by CI and Azure.
 - `azure/`: Bicep templates for staging and production (TEC-03, ADR-007).
-  - `main.bicep`: one environment (network, PostgreSQL, Key Vault, Blob Storage, App Service), with `staging.bicepparam` and `production.bicepparam`.
+  - `main.bicep`: one environment (network, PostgreSQL, Key Vault, Blob Storage, App Service, Static Web App), with `staging.bicepparam` and `production.bicepparam`.
   - `migrations.bicep` and `run-migrations.sh`: the short-lived container that applies the migrations inside the virtual network.
   - `deploy-api.sh`: deploys the published API and checks `/health`.
+  - `deploy-portal.sh`: builds the client portal with the environment's API address, deploys it and checks that it can call the API.
   - `budget.bicep`: the monthly subscription budget and its alerts.
-  - `.github/workflows/infra.yml` deploys `main.bicep`, the migrations and the API to staging, in that order, on every infrastructure or backend change merged to `main`. To deploy production, run it by hand with the production option (`gh workflow run infra.yml -f production=true`) and approve the deployment; staging is deployed first.
+  - `.github/workflows/infra.yml` deploys `main.bicep`, the migrations, the API and the portal to staging, in that order, on every infrastructure, backend or portal change merged to `main`. To deploy production, run it by hand with the production option (`gh workflow run infra.yml -f production=true`) and approve the deployment; staging is deployed first.
 
 ## One-time Azure setup
 

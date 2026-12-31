@@ -2,8 +2,8 @@ import type { ServiceResponse } from './generated/types';
 
 export type { ServiceResponse } from './generated/types';
 
-/** Same origin: in development, Vite sends it to the local API. */
-const API_BASE = '/api';
+/** In development there is no API origin: Vite sends /api to the local API. */
+const API_BASE = import.meta.env.VITE_API_URL ?? '/api';
 
 export async function listServices(signal?: AbortSignal): Promise<ServiceResponse[]> {
   const response = await fetch(`${API_BASE}/catalog/services`, { signal: signal ?? null });

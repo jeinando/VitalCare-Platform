@@ -135,6 +135,17 @@ resource storage 'Microsoft.Storage/storageAccounts@2024-01-01' = {
   }
 }
 
+// Client portal (ADR-006). Its files are deployed by deploy-portal.sh.
+resource portal 'Microsoft.Web/staticSites@2024-04-01' = {
+  name: 'stapp-vitalcare-portal-${environmentName}'
+  location: location
+  sku: { name: 'Free', tier: 'Free' }
+  properties: {
+    allowConfigFileUpdates: true
+    stagingEnvironmentPolicy: 'Disabled'
+  }
+}
+
 resource appServicePlan 'Microsoft.Web/serverfarms@2024-04-01' = {
   name: 'asp-vitalcare-${environmentName}'
   location: location
@@ -161,6 +172,8 @@ resource api 'Microsoft.Web/sites@2024-04-01' = {
       vnetRouteAllEnabled: true
       minTlsVersion: '1.2'
       ftpsState: 'Disabled'
+      // Browsers let only the portal read the API's responses (ADR-006).
+      cors: { allowedOrigins: ['https://${portal.properties.defaultHostname}'] }
       appSettings: [
         { name: 'ASPNETCORE_ENVIRONMENT', value: environmentName == 'production' ? 'Production' : 'Staging' }
         // App Service ends TLS and forwards the request: the real client IP is needed by the audit log (ADR-010).
@@ -197,6 +210,9 @@ resource apiUsesBlobs 'Microsoft.Authorization/roleAssignments@2022-04-01' = {
 }
 
 output apiName string = api.name
+output apiHost string = api.properties.defaultHostName
+output portalName string = portal.name
+output portalHost string = portal.properties.defaultHostname
 output postgresHost string = postgres.properties.fullyQualifiedDomainName
 output postgresAdminLogin string = postgresAdminLogin
 output keyVaultName string = keyVault.name
