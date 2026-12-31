@@ -7,10 +7,12 @@
     ".": "./src/index.ts"
   },
   "scripts": {
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "generate": "swagger-typescript-api generate --path openapi.json --output src/generated --name types.ts --no-client"
   },
   "devDependencies": {
     "@vitalcare/config": "workspace:*",
+    "swagger-typescript-api": "^13.15.0",
     "typescript": "~6.0.3"
   }
 }

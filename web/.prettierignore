@@ -1,3 +1,6 @@
 dist
 node_modules
 pnpm-lock.yaml
+# Generated from the API (pnpm generate)
+packages/api-client/openapi.json
+packages/api-client/src/generated

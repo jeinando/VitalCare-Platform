@@ -33,7 +33,7 @@ public static class SharedInfrastructureModule
     {
         services.AddHttpContextAccessor();
         services.TryAddSingleton(TimeProvider.System);
-        services.TryAddScoped<ITenantContext, NoTenantContext>();
+        services.TryAddScoped<ITenantContext, RequestTenantContext>();
         services.TryAddScoped<TenantCommandInterceptor>();
         services.TryAddScoped<AuditEntryFactory>();
         services.TryAddScoped<AuditChangesInterceptor>();

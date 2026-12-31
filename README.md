@@ -44,15 +44,18 @@ dotnet user-secrets set ConnectionStrings:VitalCare \
   "Host=localhost;Database=vitalcare;Username=vitalcare_app;Password=vitalcare_app_local_only" \
   --project backend/src/VitalCare.Api
 cd backend && dotnet tool restore
-dotnet ef database update --project src/Modules/Providers/VitalCare.Modules.Providers.Infrastructure \
-  --connection "Host=localhost;Database=vitalcare;Username=vitalcare_migrator;Password=vitalcare_migrator_local_only"
+for project in src/Modules/{Providers,Catalog}/*.Infrastructure src/Shared/VitalCare.Shared.Infrastructure; do
+  dotnet ef database update --project "$project" --startup-project "$project" \
+    --connection "Host=localhost;Database=vitalcare;Username=vitalcare_migrator;Password=vitalcare_migrator_local_only"
+done
 cd .. && dotnet run --project backend/src/VitalCare.Api
 
 # Web
 cd web
 pnpm install
-pnpm dev:portal   # or pnpm dev:admin
-pnpm lint && pnpm typecheck && pnpm build
+pnpm dev:portal   # or pnpm dev:admin; the portal needs the API running
+pnpm lint && pnpm typecheck && pnpm test && pnpm build
+pnpm generate     # after an API change: build the backend first, then commit openapi.json and the types
 
 # New backend module (creates the four projects and updates the solution)
 python3 scripts/new_module.py Quoting

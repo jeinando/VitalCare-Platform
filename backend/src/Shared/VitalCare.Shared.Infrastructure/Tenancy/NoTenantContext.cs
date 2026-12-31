@@ -3,8 +3,8 @@ using VitalCare.Shared.Kernel;
 namespace VitalCare.Shared.Infrastructure.Tenancy;
 
 /// <summary>
-/// Default until authentication resolves the provider from the user (Identity module).
-/// With no provider, row-level security hides every business row: isolation fails closed.
+/// For the dotnet-ef tool, which has no request. With no provider, row-level security hides every
+/// business row: isolation fails closed.
 /// </summary>
 public sealed class NoTenantContext : ITenantContext
 {

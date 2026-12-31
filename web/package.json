@@ -11,9 +11,11 @@
     "dev:admin": "pnpm --filter @vitalcare/admin dev",
     "build": "pnpm -r build",
     "typecheck": "pnpm -r typecheck",
+    "test": "pnpm -r test",
     "lint": "eslint .",
     "format": "prettier --write .",
-    "format:check": "prettier --check ."
+    "format:check": "prettier --check .",
+    "generate": "pnpm --filter @vitalcare/api-client generate"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
