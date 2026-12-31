@@ -8,8 +8,15 @@
   </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/VitalCare.ArchitectureTests/VitalCare.ArchitectureTests.csproj" />
+    <Project Path="tests/VitalCare.Modules.Catalog.IntegrationTests/VitalCare.Modules.Catalog.IntegrationTests.csproj" />
     <Project Path="tests/VitalCare.Shared.Infrastructure.IntegrationTests/VitalCare.Shared.Infrastructure.IntegrationTests.csproj" />
     <Project Path="tests/VitalCare.Shared.Kernel.UnitTests/VitalCare.Shared.Kernel.UnitTests.csproj" />
+  </Folder>
+  <Folder Name="/src/Modules/Catalog/">
+    <Project Path="src/Modules/Catalog/VitalCare.Modules.Catalog.Application/VitalCare.Modules.Catalog.Application.csproj" />
+    <Project Path="src/Modules/Catalog/VitalCare.Modules.Catalog.Contracts/VitalCare.Modules.Catalog.Contracts.csproj" />
+    <Project Path="src/Modules/Catalog/VitalCare.Modules.Catalog.Domain/VitalCare.Modules.Catalog.Domain.csproj" />
+    <Project Path="src/Modules/Catalog/VitalCare.Modules.Catalog.Infrastructure/VitalCare.Modules.Catalog.Infrastructure.csproj" />
   </Folder>
   <Folder Name="/src/Modules/Identity/">
     <Project Path="src/Modules/Identity/VitalCare.Modules.Identity.Application/VitalCare.Modules.Identity.Application.csproj" />

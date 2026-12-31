@@ -40,7 +40,7 @@ The public site links to the portal ("Cotizar" / "Iniciar sesión") and to the a
 Rules:
 
 - TypeScript in `strict` mode; no plain JavaScript files in the apps.
-- The TypeScript API client is generated from the backend OpenAPI contract in CI; no hand-written request types.
+- The TypeScript API client is generated from the backend OpenAPI contract in CI; no hand-written request types. Building the API writes `openapi.json`, and `pnpm generate` writes the types with `swagger-typescript-api`; both are committed, and CI fails if they are out of date.
 - The API keeps the session in `HttpOnly`, `Secure`, `SameSite=Strict` cookies; tokens are never stored in `localStorage` or readable by JavaScript.
 - The API accepts requests only from the portal and admin origins (CORS with credentials) and requires an anti-forgery token on every state-changing request (CSRF protection).
 - The admin panel uses its own session with a shorter lifetime and mandatory MFA.

@@ -2,14 +2,19 @@
 
   <PropertyGroup>
     <UserSecretsId>408cf015-4b19-4fdf-8a23-81045c9b76f8</UserSecretsId>
+    <!-- Every build writes the OpenAPI contract the TypeScript client is generated from (ADR-006). -->
+    <OpenApiDocumentsDirectory>$(MSBuildProjectDirectory)/../../../web/packages/api-client</OpenApiDocumentsDirectory>
+    <OpenApiGenerateDocumentsOptions>--file-name openapi</OpenApiGenerateDocumentsOptions>
   </PropertyGroup>
 
   <ItemGroup>
     <PackageReference Include="Microsoft.AspNetCore.OpenApi" />
+    <PackageReference Include="Microsoft.Extensions.ApiDescription.Server" PrivateAssets="all" />
   </ItemGroup>
 
   <ItemGroup>
     <ProjectReference Include="..\Shared\VitalCare.Shared.Infrastructure\VitalCare.Shared.Infrastructure.csproj" />
+    <ProjectReference Include="..\Modules\Catalog\VitalCare.Modules.Catalog.Infrastructure\VitalCare.Modules.Catalog.Infrastructure.csproj" />
     <ProjectReference Include="..\Modules\Identity\VitalCare.Modules.Identity.Infrastructure\VitalCare.Modules.Identity.Infrastructure.csproj" />
     <ProjectReference Include="..\Modules\Providers\VitalCare.Modules.Providers.Infrastructure\VitalCare.Modules.Providers.Infrastructure.csproj" />
   </ItemGroup>

@@ -1,5 +1,5 @@
-import { Heading } from '@vitalcare/ui';
+import { ServiceCatalog } from '../features/catalog/ServiceCatalog';
 
 export function App() {
-  return <Heading>VitalCare: portal de clientes</Heading>;
+  return <ServiceCatalog />;
 }

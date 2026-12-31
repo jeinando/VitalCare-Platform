@@ -31,8 +31,10 @@ ADR-002 requires a `provider_id` on every business table, isolation in the appli
 - `TenantCommandInterceptor` (Shared.Infrastructure) sets `SET LOCAL app.provider_id`:
   - in a transaction, once when the transaction starts. `ModuleDbContext` makes every `SaveChanges` run in a transaction;
   - outside a transaction (queries, bulk updates), in the same batch as the command.
+- A migration has no current provider: it inserts initial business data before it enables the isolation of the new table.
 - Every migration that creates a business table calls `migrationBuilder.EnableProviderIsolation(schema, table)`. An integration test fails if a table lacks `provider_id`, the policy or forced RLS. The provider registry (`providers.providers`) and the migration history tables are the only exceptions.
-- `ITenantContext` (Shared.Kernel) gives the current provider. Until authentication exists, `NoTenantContext` returns none, so business data stays hidden.
+- `ITenantContext` (Shared.Kernel) gives the current provider. Until authentication exists, a request has none, so business data stays hidden.
+- Exception, for visitors without a session: an action marked with `[PublicProviderData]` runs as VitalCare, the only provider so far (`RequestTenantContext`). The attribute is only for data a provider publishes, such as its service catalog, never for personal data. Row-level security still applies, so other providers stay hidden. Revisit how the provider is chosen when a second one joins.
 
 ### Provider in the application
 

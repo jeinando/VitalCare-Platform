@@ -37,7 +37,8 @@ docker compose -f infra/local/docker-compose.yml up -d   # PostgreSQL
 
 # Web (from web/)
 pnpm install
-pnpm format:check && pnpm lint && pnpm typecheck && pnpm build
+pnpm format:check && pnpm lint && pnpm typecheck && pnpm test && pnpm build
+pnpm generate        # API types, after building a backend change to the API
 pnpm dev:portal      # or pnpm dev:admin
 ```
 
