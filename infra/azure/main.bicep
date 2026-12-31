@@ -154,7 +154,9 @@ resource api 'Microsoft.Web/sites@2024-04-01' = {
     virtualNetworkSubnetId: vnet.properties.subnets[0].id
     siteConfig: {
       linuxFxVersion: 'DOTNETCORE|10.0'
-      appCommandLine: 'dotnet VitalCare.Api.dll'
+      // Empty on purpose: the image finds the API by itself, and still starts before the first API deployment.
+      // A command that names the file crashes the container then, and the deployment is reported as failed.
+      appCommandLine: ''
       alwaysOn: true
       vnetRouteAllEnabled: true
       minTlsVersion: '1.2'
