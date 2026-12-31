@@ -1,6 +1,6 @@
 name: Infra
 
-# Deploys the Azure infrastructure (TEC-03, ADR-007), applies the database migrations (TEC-04, ADR-009) and deploys the API (TEC-09). A push deploys staging only.
+# Deploys the Azure infrastructure (TEC-03, ADR-007), applies the database migrations (TEC-04, ADR-009) and deploys the API (TEC-09) and the client portal. A push deploys staging only.
 # Production needs a manual run with the production option, and the approval set on its GitHub environment. Setup: infra/README.md.
 on:
   push:
@@ -10,6 +10,9 @@ on:
       - 'infra/database/**'
       - 'backend/**'
       - '!backend/tests/**'
+      - 'web/apps/portal/**'
+      - 'web/packages/**'
+      - 'web/pnpm-lock.yaml'
       - '.github/workflows/infra.yml'
   workflow_dispatch:
     inputs:
@@ -36,6 +39,17 @@ jobs:
       - uses: actions/setup-dotnet@v4
         with:
           global-json-file: backend/global.json
+      - uses: pnpm/action-setup@v4
+        with:
+          package_json_file: web/package.json
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+          cache-dependency-path: web/pnpm-lock.yaml
+      - name: Install the web dependencies
+        working-directory: web
+        run: pnpm install --frozen-lockfile
       # Built before touching Azure, so a build failure leaves the environment as it was.
       - name: Build the migrations script and the API
         working-directory: backend
@@ -66,6 +80,8 @@ jobs:
         run: infra/azure/run-migrations.sh staging "$RUNNER_TEMP/migrations.sql"
       - name: Deploy the API and check its health
         run: infra/azure/deploy-api.sh staging "$RUNNER_TEMP/api.zip"
+      - name: Deploy the portal and check that it can call the API
+        run: infra/azure/deploy-portal.sh staging
 
   production:
     name: Deploy production
@@ -78,6 +94,17 @@ jobs:
       - uses: actions/setup-dotnet@v4
         with:
           global-json-file: backend/global.json
+      - uses: pnpm/action-setup@v4
+        with:
+          package_json_file: web/package.json
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+          cache-dependency-path: web/pnpm-lock.yaml
+      - name: Install the web dependencies
+        working-directory: web
+        run: pnpm install --frozen-lockfile
       # Built before touching Azure, so a build failure leaves the environment as it was.
       - name: Build the migrations script and the API
         working-directory: backend
@@ -108,3 +135,5 @@ jobs:
         run: infra/azure/run-migrations.sh production "$RUNNER_TEMP/migrations.sql"
       - name: Deploy the API and check its health
         run: infra/azure/deploy-api.sh production "$RUNNER_TEMP/api.zip"
+      - name: Deploy the portal and check that it can call the API
+        run: infra/azure/deploy-portal.sh production
