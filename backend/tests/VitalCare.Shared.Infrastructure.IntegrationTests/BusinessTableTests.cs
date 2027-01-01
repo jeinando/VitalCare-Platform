@@ -7,6 +7,7 @@ public sealed class BusinessTableTests(PostgresFixture database)
     // Tables that are not business data of one provider. Adding one here needs a reason in review.
     private const string ExemptTables = """
         (n.nspname = 'providers' AND c.relname = 'providers')  /* the tenant registry itself */
+        OR (n.nspname = 'identity' AND c.relname = 'accounts') /* a person's account, for every provider (ADR-011) */
         OR c.relname = '__ef_migrations_history'               /* migration bookkeeping */
         """;
 

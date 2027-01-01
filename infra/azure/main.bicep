@@ -19,6 +19,7 @@ var postgresAdminLogin = 'vitalcare_admin'
 
 // Built-in role definition ids.
 var keyVaultSecretsUserRoleId = '4633458b-17de-408a-b874-0445c86b69e6' // gitleaks:allow (public built-in role id)
+var emailServiceOwnerRoleId = '09976791-48a7-449e-bb21-39d1a415f350'
 var storageBlobDataContributorRoleId = 'ba92f5b4-2d11-453d-a403-e96b0029c9fe'
 
 // Network: the database has no public endpoint; the API reaches it through VNet integration.
@@ -135,6 +136,26 @@ resource storage 'Microsoft.Storage/storageAccounts@2024-01-01' = {
   }
 }
 
+// Account emails (ADR-011), sent from the domain that Azure provides. Access keys are not used.
+resource emailService 'Microsoft.Communication/emailServices@2023-04-01' = {
+  name: 'acs-email-vitalcare-${environmentName}-${suffix}'
+  location: 'global'
+  properties: { dataLocation: 'United States' }
+}
+
+resource emailDomain 'Microsoft.Communication/emailServices/domains@2023-04-01' = {
+  parent: emailService
+  name: 'AzureManagedDomain'
+  location: 'global'
+  properties: { domainManagement: 'AzureManaged', userEngagementTracking: 'Disabled' }
+}
+
+resource communication 'Microsoft.Communication/communicationServices@2023-04-01' = {
+  name: 'acs-vitalcare-${environmentName}-${suffix}'
+  location: 'global'
+  properties: { dataLocation: 'United States', linkedDomains: [emailDomain.id] }
+}
+
 // Client portal (ADR-006). Its files are deployed by deploy-portal.sh.
 resource portal 'Microsoft.Web/staticSites@2024-04-01' = {
   name: 'stapp-vitalcare-portal-${environmentName}'
@@ -182,6 +203,9 @@ resource api 'Microsoft.Web/sites@2024-04-01' = {
           name: 'ConnectionStrings__VitalCare'
           value: 'Host=${postgres.properties.fullyQualifiedDomainName};Database=${database.name};Username=vitalcare_app;SSL Mode=VerifyFull'
         }
+        { name: 'Email__Endpoint', value: 'https://${communication.properties.hostName}' }
+        { name: 'Email__Sender', value: 'DoNotReply@${emailDomain.properties.mailFromSenderDomain}' }
+        { name: 'Email__PortalUrl', value: 'https://${portal.properties.defaultHostname}' }
         // Npgsql reads the password from this variable, so the connection string holds no secret.
         { name: 'PGPASSWORD', value: '@Microsoft.KeyVault(SecretUri=${postgresAppPasswordSecret.properties.secretUri})' }
       ]
@@ -204,6 +228,16 @@ resource apiUsesBlobs 'Microsoft.Authorization/roleAssignments@2022-04-01' = {
   name: guid(storage.id, api.id, storageBlobDataContributorRoleId)
   properties: {
     roleDefinitionId: subscriptionResourceId('Microsoft.Authorization/roleDefinitions', storageBlobDataContributorRoleId)
+    principalId: api.identity.principalId
+    principalType: 'ServicePrincipal'
+  }
+}
+
+resource apiSendsEmails 'Microsoft.Authorization/roleAssignments@2022-04-01' = {
+  scope: communication
+  name: guid(communication.id, api.id, emailServiceOwnerRoleId)
+  properties: {
+    roleDefinitionId: subscriptionResourceId('Microsoft.Authorization/roleDefinitions', emailServiceOwnerRoleId)
     principalId: api.identity.principalId
     principalType: 'ServicePrincipal'
   }

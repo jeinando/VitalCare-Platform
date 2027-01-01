@@ -10,9 +10,33 @@
  * ---------------------------------------------------------------
  */
 
+export interface ProblemDetails {
+  type?: null | string;
+  title?: null | string;
+  /**
+   * @format int32
+   * @pattern ^-?(?:0|[1-9]\d*)$
+   */
+  status?: null | number | string;
+  detail?: null | string;
+  instance?: null | string;
+}
+
+export interface RegisterAccountRequest {
+  email: string;
+  password: string;
+}
+
 export interface ServiceResponse {
   /** @format uuid */
   id: string;
   name: string;
   description: string;
+}
+
+export interface VerifyEmailRequest {
+  /** @format uuid */
+  accountId: string;
+  token: string;
+  password: string;
 }

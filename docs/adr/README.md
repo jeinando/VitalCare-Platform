@@ -14,11 +14,11 @@ Each ADR follows the [MADR](https://adr.github.io/madr/) format and records a de
 | [ADR-008](0008-code-structure-clean-architecture.md) | Code structure with Clean Architecture and Clean Code | Accepted |
 | [ADR-009](0009-provider-isolation-row-level-security.md) | Provider isolation with row-level security and database roles | Accepted |
 | [ADR-010](0010-audit-log.md) | Audit log for patient and payment data | Accepted |
+| [ADR-011](0011-authentication-aspnet-core-identity.md) | Authentication with ASP.NET Core Identity | Accepted |
 
 ## Follow-up ADRs (during project setup)
 
 - Mobile state management and routing.
-- Authentication provider (ASP.NET Core Identity or an external identity service).
 - Notification service.
 
 ## Changing a decision

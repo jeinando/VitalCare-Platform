@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="VerificationSubject" xml:space="preserve">
+    <value>Verifica tu correo en VitalCare</value>
+  </data>
+  <data name="VerificationBody" xml:space="preserve">
+    <value>Hola:
+
+Recibimos una solicitud para crear una cuenta en VitalCare con este correo. Para activarla, abre este enlace y escribe la contraseña que elegiste:
+
+{0}
+
+El enlace vence en 24 horas. Si no fuiste tú, ignora este mensaje: la cuenta no se activará.
+
+VitalCare</value>
+  </data>
+  <data name="AlreadyRegisteredSubject" xml:space="preserve">
+    <value>Ya tienes una cuenta en VitalCare</value>
+  </data>
+  <data name="AlreadyRegisteredBody" xml:space="preserve">
+    <value>Hola:
+
+Alguien intentó crear una cuenta en VitalCare con este correo, pero ya tienes una. Puedes usarla en {0}
+
+Si no fuiste tú, ignora este mensaje: tu cuenta y tu contraseña no cambiaron.
+
+VitalCare</value>
+  </data>
+</root>

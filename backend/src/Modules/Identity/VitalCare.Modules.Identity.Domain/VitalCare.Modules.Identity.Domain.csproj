@@ -4,4 +4,8 @@
     <ProjectReference Include="..\..\..\Shared\VitalCare.Shared.Kernel\VitalCare.Shared.Kernel.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <EmbeddedResource Include="common-passwords.txt" LogicalName="$(AssemblyName).common-passwords.txt" />
+  </ItemGroup>
+
 </Project>

@@ -3,7 +3,7 @@
 - `local/docker-compose.yml`: PostgreSQL for local development (`docker compose -f infra/local/docker-compose.yml up -d`).
 - `database/`: the database roles and the scripts that build and apply the migrations (TEC-04, ADR-009), shared by CI and Azure.
 - `azure/`: Bicep templates for staging and production (TEC-03, ADR-007).
-  - `main.bicep`: one environment (network, PostgreSQL, Key Vault, Blob Storage, App Service, Static Web App), with `staging.bicepparam` and `production.bicepparam`.
+  - `main.bicep`: one environment (network, PostgreSQL, Key Vault, Blob Storage, App Service, Static Web App, Communication Services), with `staging.bicepparam` and `production.bicepparam`.
   - `migrations.bicep` and `run-migrations.sh`: the short-lived container that applies the migrations inside the virtual network.
   - `deploy-api.sh`: deploys the published API and checks `/health`.
   - `deploy-portal.sh`: builds the client portal with the environment's API address, deploys it and checks that it can call the API.
@@ -14,10 +14,11 @@
 
 Run these as the subscription owner, before the first merge that touches `infra/azure/`.
 
-1. Register the container service (the deployment identity cannot do it) and create the resource groups:
+1. Register the container and email services (the deployment identity cannot do it) and create the resource groups:
 
    ```bash
    az provider register --namespace Microsoft.ContainerInstance --wait
+   az provider register --namespace Microsoft.Communication --wait
    az group create --name rg-vitalcare-staging --location centralus
    az group create --name rg-vitalcare-production --location centralus
    ```

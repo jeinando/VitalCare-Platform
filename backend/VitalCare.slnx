@@ -9,6 +9,8 @@
   <Folder Name="/tests/">
     <Project Path="tests/VitalCare.ArchitectureTests/VitalCare.ArchitectureTests.csproj" />
     <Project Path="tests/VitalCare.Modules.Catalog.IntegrationTests/VitalCare.Modules.Catalog.IntegrationTests.csproj" />
+    <Project Path="tests/VitalCare.Modules.Identity.IntegrationTests/VitalCare.Modules.Identity.IntegrationTests.csproj" />
+    <Project Path="tests/VitalCare.Modules.Identity.UnitTests/VitalCare.Modules.Identity.UnitTests.csproj" />
     <Project Path="tests/VitalCare.Shared.Infrastructure.IntegrationTests/VitalCare.Shared.Infrastructure.IntegrationTests.csproj" />
     <Project Path="tests/VitalCare.Shared.Kernel.UnitTests/VitalCare.Shared.Kernel.UnitTests.csproj" />
   </Folder>
