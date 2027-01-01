@@ -19,8 +19,12 @@ export function ServiceCatalog() {
 
   return (
     <main>
+      <title>{`${messages.title} | VitalCare`}</title>
       <Heading>{messages.title}</Heading>
       {failed ? <p role="alert">{messages.error}</p> : <ServiceList services={services} />}
+      <p>
+        <a href="/registro">{messages.register}</a>
+      </p>
     </main>
   );
 }
