@@ -44,7 +44,7 @@ dotnet user-secrets set ConnectionStrings:VitalCare \
   "Host=localhost;Database=vitalcare;Username=vitalcare_app;Password=vitalcare_app_local_only" \
   --project backend/src/VitalCare.Api
 cd backend && dotnet tool restore
-for project in src/Modules/{Providers,Catalog}/*.Infrastructure src/Shared/VitalCare.Shared.Infrastructure; do
+for project in src/Modules/{Providers,Catalog,Identity}/*.Infrastructure src/Shared/VitalCare.Shared.Infrastructure; do
   dotnet ef database update --project "$project" --startup-project "$project" \
     --connection "Host=localhost;Database=vitalcare;Username=vitalcare_migrator;Password=vitalcare_migrator_local_only"
 done
